@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCB Winding Auto-Routing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--cv:#14181d;--cv2:#1b2027;--cvline:#2c343d;--cvink:#c3ccd5;--cvmute:#7d8a97;--acc:#e8590c;--warn:#d29922;--pa:#ff6b5a;--pb:#62d38f;--pc:#5aa8ff;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--r:3px;--bg:#eceef1;--surf:#ffffff;--panel:#f5f6f8;--ink:#1b2026;--mute:#5f6a76;--faint:#8a949e;--line:#d4d9df;--line2:#e4e8ec;--pri:#1f5fbf;--prisoft:#e7effb;--ok:#1d7a46;--bad:#c4321a}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0d10;--surf:#14171b;--panel:#1a1e23;--ink:#e3e7ec;--mute:#8d98a4;--faint:#66717c;--line:#2a3038;--line2:#21262d;--pri:#2f6fd6;--prisoft:#16243a;--ok:#4cc38a;--bad:#ff7a5c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b0d10;--surf:#14171b;--panel:#1a1e23;--ink:#e3e7ec;--mute:#8d98a4;--faint:#66717c;--line:#2a3038;--line2:#21262d;--pri:#2f6fd6;--prisoft:#16243a;--ok:#4cc38a;--bad:#ff7a5c}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+header{height:44px;padding:0 14px;display:flex;align-items:center;gap:12px;background:#171b21;color:#e6eaee;border-bottom:1px solid #000}
+.logo{width:18px;height:18px;border:2px solid #e8590c;border-radius:50%;position:relative;flex:none}.logo::after{content:"";position:absolute;inset:3px;border:1.5px solid #8d98a4;border-radius:50%}
+h1{font:600 14px/1 Inter,sans-serif;letter-spacing:.01em;margin:0;white-space:nowrap}
+header p{margin:0;color:#8d98a4;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:12px;border-left:1px solid #39414b}
+.thm{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;font:500 11.5px Inter,"Noto Sans TC",sans-serif;color:#c3ccd5;background:#232a32;border:1px solid #39414b;border-radius:var(--r);cursor:pointer}.thm:hover{background:#2c343d;color:#fff}.thm svg{width:13px;height:13px}
+.ver{font:500 11px var(--mono);color:#8d98a4;border:1px solid #39414b;border-radius:var(--r);padding:1px 6px}
+h2{font:600 12px/1.3 Inter,"Noto Sans TC",sans-serif;margin:0 0 8px;color:var(--mute);letter-spacing:.04em}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px}
+aside{border-left:1px solid var(--line);padding:0 0 12px;background:var(--surf)}
+main{padding:10px 12px;display:grid;gap:10px;align-content:start}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend{font-weight:600;font-size:12px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 96px 30px;align-items:center;gap:6px;margin:3px 0;font-size:12.5px}
+.row>span:first-child{color:var(--ink)}
+.row span:last-child{color:var(--faint);font:11px var(--mono)}
+input,select{font:12.5px var(--mono);width:100%;padding:3px 6px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);min-height:28px}
+select{font-family:Inter,"Noto Sans TC",sans-serif}
+input[type=number]{text-align:right}
+input:hover,select:hover{border-color:var(--faint)}
+input:focus,select:focus{border-color:var(--pri);background:var(--surf);outline:none;box-shadow:0 0 0 2px var(--prisoft)}
+input[type=range]{padding:0;min-height:18px;border:0;background:transparent;accent-color:var(--acc);box-shadow:none}
+button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:4px 0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{min-height:34px;font:500 12px/1.2 Inter,"Noto Sans TC",sans-serif;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;padding:4px;margin:0 -1px -1px 0}
+.seg button:hover{background:var(--panel)}
+.seg button[aria-pressed=true]{background:var(--pri);color:#fff}
+.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}.tgrp{font-size:11px;color:var(--faint);margin:8px 0 2px;letter-spacing:.04em}.seg button small{font-size:10.5px;opacity:.75;font-weight:400}#topo .seg{margin:2px 0}
+.strip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0;align-items:stretch;background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}
+.strip>div:first-child{padding:10px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;min-width:210px}
+.strip .note{font-size:11.5px;color:var(--mute)}
+.big{font:600 34px/1.1 var(--mono);letter-spacing:-.02em;white-space:nowrap;margin-top:2px}
+.big small{font:500 12px var(--mono);color:var(--mute);margin-left:6px;letter-spacing:0}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.6em,1fr));gap:0;align-content:start}
+.kv div{background:transparent;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:6px 10px;display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.kv b{display:block;font:600 14px/1.25 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv span{font-size:11px;color:var(--mute);line-height:1.3}
+.kv .bad b{color:var(--bad)}.kv .wide{grid-column:span 2}
+.near{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:2px 0 6px;font-size:11.5px;color:var(--mute)}.near button{min-height:24px;font:500 11.5px var(--mono);border:1px solid var(--line);border-radius:var(--r);background:var(--surf);color:var(--ink);cursor:pointer;padding:1px 8px}.near button:hover{border-color:var(--faint)}.near button[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.view{border-radius:var(--r);overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:360px;border:1px solid var(--line);background:var(--surf)}
+.view.dark{background:var(--cv);border-color:#0a0c0f}
+.view.light .fig{background:var(--surf)}
+.view.dark .fig{background-image:linear-gradient(#1a1f25 1px,transparent 1px),linear-gradient(90deg,#1a1f25 1px,transparent 1px);background-size:24px 24px}
+.vhead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 6px 4px 10px;font-size:12px;min-height:34px;border-bottom:1px solid var(--line);background:var(--panel)}
+.view.dark .vhead{color:var(--cvink);background:var(--cv2);border-color:var(--cvline)}
+.vhead b{font-weight:600;font-size:12px;margin-right:auto;letter-spacing:.03em}
+.vhead label{display:flex;align-items:center;gap:6px;white-space:nowrap;color:inherit}
+.vhead label span{font-family:var(--mono);font-size:11.5px}
+.vhead input[type=range]{width:100px}
+.lbar{display:flex;gap:0;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.view.dark .lbar{border-color:var(--cvline)}
+.lbar .vbtn{border:0;border-right:1px solid var(--line);border-radius:0;min-height:24px;padding:1px 8px}.view.dark .lbar .vbtn{border-color:var(--cvline)}.lbar .vbtn:last-child{border-right:0}
+.vbtn{min-height:24px;font:500 11.5px Inter,"Noto Sans TC",sans-serif;border:1px solid var(--line);border-radius:var(--r);background:var(--surf);color:var(--ink);cursor:pointer;padding:1px 8px}
+.vbtn:hover{border-color:var(--faint)}
+.view.dark .vbtn{border-color:var(--cvline);background:var(--cv);color:var(--cvink)}
+.view.dark .vbtn:hover{background:#232a32}
+.vbtn[aria-pressed=true],.view.dark .vbtn[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.vbtn.seq{color:#ffb38a}.view.dark .vbtn.seq{color:#ffb38a}.vbtn.seq[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.zm{font:500 11px var(--mono);color:var(--mute);min-width:4.2em;text-align:right;cursor:help}.view.dark .vbtn.seq{color:#ffb38a}.view.dark .vbtn.seq{color:#ffb38a}.vbtn.seq[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.zm{color:var(--cvmute)}
+.fig{position:relative;min-height:300px;user-select:none;-webkit-user-select:none}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#iso{cursor:grab;touch-action:none}#top,#sec,#wid{cursor:crosshair;touch-action:none}#top:active,#sec:active,#wid:active{cursor:move}#stairBox{display:none}#ntRow.off{display:none}#ldRow.off{display:none}.row.wide{grid-template-columns:auto minmax(0,1fr)}.row.wide select{font-size:12px}#stairBox.on{display:block}
+#iso:active{cursor:grabbing}
+.views.solo{grid-template-columns:minmax(0,1fr)}
+.views.solo .view{display:none}
+.views.solo .view.on{display:grid;min-height:640px}
+.vfoot{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--cvmute);pointer-events:none}
+.view.light .vfoot{color:var(--mute)}
+.vleg{display:flex;flex-wrap:wrap;gap:3px 12px;padding:5px 10px;font-size:11px;color:var(--mute);align-items:center;border-top:1px solid var(--line)}
+.view.dark .vleg{color:var(--cvmute);border-color:var(--cvline);background:var(--cv2)}
+.vleg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.vleg i{display:inline-block;width:10px;height:10px;border-radius:1px;flex:none}
+.vleg i.ring{border-radius:50%;background:transparent!important;border:2px solid}
+.vleg i.dot{border-radius:50%}
+.vleg i.dash{height:0;width:16px;border-top:2px dashed;border-radius:0;background:transparent!important}
+.vleg i.box{background:transparent!important;border:2px solid}
+.vleg i.num{width:auto;height:auto;font-style:normal;font-weight:700;font-size:10.5px;font-family:var(--mono);background:transparent!important}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:0;background:var(--surf);overflow:hidden}
+.card>h2{margin:0;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.card>:not(h2){margin-left:12px;margin-right:12px}.card>:last-child{margin-bottom:12px}.card>h2+*{margin-top:10px}
+.card>.scroll{margin:0!important}
+.bar{display:flex;height:10px;border-radius:1px;overflow:hidden;background:var(--panel)}
+.bar i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11.5px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
+.keys i{display:inline-block;width:9px;height:9px;border-radius:1px;margin-right:4px;vertical-align:-1px}
+ul.drc{list-style:none;margin:10px 0 0;padding:0;font-size:12px;border-top:1px solid var(--line2)}
+ul.drc li{padding:4px 0 4px 22px;position:relative;border-bottom:1px solid var(--line2)}
+ul.drc li::before{position:absolute;left:4px;font-weight:700;font-family:var(--mono)}
+ul.drc li.ok::before{content:"✓";color:var(--ok)}
+ul.drc li.bad{color:var(--bad)}ul.drc li.bad::before{content:"✕"}
+ul.drc li.info{color:var(--mute)}ul.drc li.info::before{content:"·"}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:5px 10px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+td{font-family:var(--mono);font-size:11.5px}
+th:first-child,td:first-child{text-align:left;white-space:normal;font-family:Inter,"Noto Sans TC",sans-serif;font-size:12px}
+th{font-weight:600;color:var(--mute);font-size:11px;background:var(--panel);letter-spacing:.03em}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--panel)}
+tr.sel td{background:var(--prisoft)!important;box-shadow:inset 0 0 0 0 var(--pri)}tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--pri)}
+td.best{color:var(--acc);font-weight:600}
+.tbar{display:inline-flex;width:110px;height:8px;border-radius:1px;overflow:hidden;vertical-align:middle;background:var(--panel)}
+.tbar i{height:100%}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button,#reset{min-height:30px;font:500 12px Inter,"Noto Sans TC",sans-serif;border:1px solid var(--line);border-radius:var(--r);background:var(--surf);color:var(--ink);cursor:pointer;padding:4px 12px}
+.btns button:hover,#reset:hover{border-color:var(--faint);background:var(--panel)}
+#msg{font-size:12px;color:var(--ok);min-height:1.4em}
+textarea{width:100%;height:120px;font:11px/1.4 var(--mono);border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);padding:8px}
+.note{font-size:12px;color:var(--mute)}
+aside>.btns{padding:12px 14px 0}
+footer{padding:10px 14px 20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute);background:var(--surf)}
+footer a{color:inherit}
+
+details.grp{margin:0;border-bottom:1px solid var(--line);padding:0 14px 8px}
+details.grp:not([open]){padding-bottom:0}
+details.grp>summary{font-weight:600;font-size:11.5px;letter-spacing:.06em;color:var(--mute);cursor:pointer;padding:8px 0 6px;list-style:none;display:flex;align-items:center;gap:7px;margin:0 -14px 4px;padding-left:14px;background:var(--panel);border-bottom:1px solid var(--line2)}
+details.grp:not([open])>summary{margin-bottom:0;border-bottom:0}
+details.grp>summary:hover{color:var(--ink)}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::before{content:"";width:0;height:0;border-left:4px solid currentColor;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transition:transform .15s}
+details.grp[open]>summary::before{transform:rotate(90deg)}
+.fails{grid-column:1/-1;font-size:12px;color:var(--bad);min-height:0;padding:5px 12px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.fails:empty{display:none}
+.kv em{font-style:normal;font:600 10.5px var(--mono);margin-left:6px;white-space:nowrap}
+.kv em.up{color:var(--ok)}.kv em.dn{color:var(--bad)}.kv em.nt{color:var(--mute)}
+.big em{font:500 12px var(--mono);margin-left:8px;font-style:normal;letter-spacing:0}
+.big em.up{color:var(--ok)}.big em.dn{color:var(--bad)}
+@keyframes chg{from{background:color-mix(in srgb,var(--pri) 16%,transparent)}to{background:transparent}}
+@media(prefers-reduced-motion:no-preference){.kv div.chg{animation:chg 1.2s ease-out}}
+@media(min-width:861px){
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+header,footer{flex:none}
+footer{padding:4px 14px}
+.wrap{flex:1;min-height:0}
+main,aside{overflow-y:auto;min-height:0}
+.strip{position:sticky;top:-10px;z-index:5;margin:0;box-shadow:0 0 0 10px var(--bg)}
+.views{grid-template-rows:repeat(2,minmax(0,1fr))}
+.view,.views.solo .view.on{min-height:0}
+.views.solo{grid-template-rows:minmax(0,1fr)}
+.fig{min-height:0}
+}
+@media(max-width:1100px){.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){header p{display:none}.views{grid-template-columns:minmax(0,1fr)}.wrap{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}.strip{grid-template-columns:minmax(0,1fr)}.strip>div:first-child{border-right:0;border-bottom:1px solid var(--line)}.view{min-height:320px}.views.solo .view.on{min-height:460px}}
+@media(max-width:600px){table{font-size:12px}th,td{padding:5px 4px}.tbar{width:64px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo" aria-hidden="true"></span>
+  <h1>PCB Winding Auto-Routing</h1>
+  <p>無鐵芯軸向磁通 PCB 定子・繞組佈線與電磁評估</p>
+  <button id="theme" class="thm" type="button" aria-label="切換深色／淺色"></button>
+  <span class="ver">v0.13</span>
+</header>
+<div class="wrap">
+<main>
+  <div class="strip">
+    <div>
+      <div class="note" id="rname">分佈式＋雙層斜端部</div>
+      <div class="big" id="rkm">–<small>N·m/√W</small></div>
+    </div>
+    <div class="kv" id="rkv"></div>
+    <div class="fails" id="rfail"></div>
+  </div>
+
+  <div class="views" id="views">
+    <section class="view dark on" data-v="top">
+      <div class="vhead">
+        <b>俯視</b>
+        <span id="layerbar" class="lbar"></span>
+        <button class="vbtn seq" id="seqBtn" type="button" aria-pressed="false" title="從起繞點到結束點依序播放走線路徑（俯視與 3D 同步）">▶ 走線順序</button><span class="zm" id="zm_top" title="滾輪縮放・拖曳平移・雙擊還原">100%</span><button class="vbtn" data-solo="top">單獨檢視</button>
+      </div>
+      <div class="fig"><svg id="top" role="img" aria-label="定子走線俯視圖"></svg></div>
+      <div class="vleg" id="leg_top"></div>
+    </section>
+    <section class="view dark" data-v="iso">
+      <div class="vhead">
+        <b>3D 層疊</b>
+        <label>爆炸間距<input type="range" id="explode" min="0" max="24" step="0.5" value="9"></label>
+        <button class="vbtn" id="isoReset">重設視角</button>
+        <span class="zm" id="zm_iso" title="滾輪縮放・拖曳平移・雙擊還原">100%</span><button class="vbtn" data-solo="iso">單獨檢視</button>
+      </div>
+      <div class="fig"><svg id="iso" role="img" aria-label="各層走線與過孔的立體圖"></svg></div>
+      <div class="vleg" id="leg_iso"></div>
+    </section>
+    <section class="view dark" data-v="sec">
+      <div class="vhead">
+        <b>圓周剖面</b>
+        <label>剖切半徑<input type="range" id="cutR" min="1" max="50" step="0.1" value="22"><span id="cutRv" style="min-width:4.5em">22.0 mm</span></label>
+        <span class="zm" id="zm_sec" title="滾輪縮放・拖曳平移・雙擊還原">100%</span><button class="vbtn" data-solo="sec">單獨檢視</button>
+      </div>
+      <div class="fig"><svg id="sec" role="img" aria-label="沿剖切半徑展開的各層導體剖面"></svg></div>
+      <div class="vleg" id="leg_sec"></div>
+    </section>
+    <section class="view dark" data-v="wid">
+      <div class="vhead">
+        <b>線寬分佈</b>
+                <span class="zm" id="zm_wid" title="滾輪縮放・拖曳平移・雙擊還原">100%</span><button class="vbtn" data-solo="wid">單獨檢視</button>
+      </div>
+      <div class="fig"><svg id="wid" role="img" aria-label="導體線寬沿半徑的分佈圖"></svg></div>
+      <div class="vleg" id="leg_wid"></div>
+    </section>
+  </div>
+
+  <div class="lower">
+    <div class="card">
+      <h2>電阻組成與設計規則</h2>
+      <div class="bar" id="rbar"></div>
+      <div class="keys" id="rkeys"></div>
+      <ul class="drc" id="rdrc"></ul>
+    </div>
+    <div class="card">
+      <h2 id="cmpTitle">同一組參數下的三種繞法</h2>
+      <div class="scroll"><table id="cmp"></table></div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>匯出</h2>
+    <div class="btns">
+      <button id="cpDxf">複製 DXF</button>
+      <button id="cpSvg">複製俯視 SVG</button>
+      <button id="cpCsv">複製比較表 CSV</button>
+      <button id="cpJson">複製參數 JSON</button>
+    </div>
+    <div id="msg" role="status"></div>
+    <details><summary class="note">手動複製</summary><textarea id="out" readonly></textarea></details>
+  </section>
+</main>
+
+<aside>
+  <details class="grp" open data-g="繞法"><summary>繞法</summary>
+    <div id="topo">
+      <div class="tgrp">集中式</div>
+      <div class="seg seg2">
+        <button data-k="spiral" aria-pressed="false">平面螺旋</button>
+        <button data-k="pole" aria-pressed="false">每極線圈</button>
+      </div>
+      <div class="tgrp">分佈式</div>
+      <div class="seg seg2">
+        <button data-k="dist2" aria-pressed="true">波繞</button>
+        <button data-k="lap" aria-pressed="false">疊繞</button>
+      </div>
+      <div class="tgrp">斜交式</div>
+      <div class="seg">
+        <button data-k="rhombic" aria-pressed="false">菱形</button>
+        <button data-k="logsp" aria-pressed="false">等角螺線</button>
+        <button data-k="stair" aria-pressed="false">階梯菱形</button>
+      </div>
+    </div>
+  </details>
+  <details class="grp" open data-g="線寬"><summary>導體線寬</summary>
+    <div class="seg seg2" id="wmode">
+      <button data-k="taper" aria-pressed="true">楔形（隨半徑漸寬）</button>
+      <button data-k="const" aria-pressed="false">等寬</button>
+    </div>
+  </details>
+  <details class="grp" id="stairBox" open data-g="階梯菱形"><summary>階梯菱形</summary>
+    <label class="row"><span id="stStepLab">間格角度</span><input id="stStep" type="number" step="1" min="1" value="15"><span>°電</span></label>
+    <input type="range" id="stStepR" min="1" max="120" step="1" value="15" aria-label="間格角度滑桿">
+    <label class="row"><span>菱形跨距（半寬）</span><input id="stSpan" type="number" step="5" min="30" value="180"><span>°電</span></label>
+    <label class="row"><span>換層方式</span><select id="stMode"><option value="half">每半個菱形換一層</option><option value="full">每個菱形換一層</option><option value="diag">對角連續（逐層錯位）</option></select><span></span></label>
+  </details>
+  <details class="grp" open data-g="視圖"><summary>視圖</summary>
+    <label class="row"><span>顯示範圍</span><select id="span"><option value="pair">極對</option><option value="full">整圈</option></select><span></span></label>
+    <label class="row"><span>顯示相別</span><select id="phf"><option value="all">全部</option><option value="0">A</option><option value="1">B</option><option value="2">C</option></select><span></span></label>
+    <label class="row"><span>追蹤一條導體</span><select id="trace"><option value="on">開</option><option value="off">關</option></select><span></span></label>
+  </details>
+  <details class="grp" open data-g="幾何"><summary>幾何</summary>
+    <label class="row"><span>有效區外徑 Ro</span><input id="Ro" type="number" step="0.5" value="30"><span>mm</span></label>
+    <label class="row"><span>有效區內徑 Ri</span><input id="Ri" type="number" step="0.5" value="14"><span>mm</span></label>
+    <label class="row"><span>板可用外緣</span><input id="Re" type="number" step="0.5" value="36"><span>mm</span></label>
+    <label class="row"><span>內緣</span><input id="Rb" type="number" step="0.5" value="8"><span>mm</span></label>
+    <label class="row"><span>極數 2p</span><select id="poles"></select><span></span></label>
+    <label class="row wide"><span>槽數 Q</span><select id="slots"></select></label>
+    <label class="row"><span>繞線圈數（每相串聯）</span><input id="Nph" type="number" step="1" min="1" value="48"><span>匝</span></label>
+    <div class="near" id="near"></div>
+    <label class="row"><span>平行斜繞角</span><input id="skewDeg" type="number" step="5" value="0"><span>°電</span></label>
+  </details>
+  <details class="grp" open data-g="製程"><summary>製程</summary>
+    <label class="row"><span>層數 L</span><input id="L" type="number" step="1" min="1" value="4"><span></span></label>
+    <label class="row"><span>板厚</span><input id="tb" type="number" step="0.1" min="0.2" value="1.6"><span>mm</span></label>
+    <label class="row"><span>外層銅厚</span><input id="ozO" type="number" step="0.5" min="0.5" value="2"><span>oz</span></label>
+    <label class="row"><span>內層銅厚</span><input id="ozI" type="number" step="0.5" min="0.5" value="2"><span>oz</span></label>
+    <label class="row"><span>蝕刻因子</span><input id="ef" type="number" step="0.5" min="0" value="3"><span></span></label>
+    <label class="row"><span>最小線距</span><input id="s" type="number" step="0.025" value="0.15"><span>mm</span></label>
+    <label class="row"><span>最小線寬</span><input id="wmin" type="number" step="0.025" value="0.15"><span>mm</span></label>
+    <label class="row"><span>機械鑽孔徑</span><input id="drill" type="number" step="0.05" value="0.3"><span>mm</span></label>
+    <label class="row"><span>過孔環寬</span><input id="ring" type="number" step="0.025" value="0.1"><span>mm</span></label>
+    <label class="row"><span>過孔錯排列數</span><input id="viaRows" type="number" step="1" min="1" value="1"><span></span></label>
+    <label class="row"><span>孔壁鍍銅</span><input id="plating" type="number" step="0.005" value="0.025"><span>mm</span></label>
+    <label class="row"><span>過孔製程</span><select id="viaTech"><option value="seq">壓合盲埋孔</option><option value="through">通孔</option><option value="laser">雷射微盲孔</option></select><span></span></label>
+    <label class="row" id="ldRow"><span>雷射孔徑</span><input id="ld" type="number" step="0.025" min="0.05" value="0.1"><span>mm</span></label>
+    <label class="row"><span>過孔填孔</span><select id="viaFill"><option value="none">不填（孔壁電鍍）</option><option value="filled">電鍍填銅</option></select><span></span></label>
+  </details>
+  <details class="grp" open data-g="接線"><summary>接線</summary>
+    <label class="row"><span>接線方式</span><select id="cnMode"><option value="Y">Y 接</option><option value="D">Δ 接</option></select><span></span></label>
+    <label class="row"><span>起繞點</span><select id="cnZone"><option value="outer">外側</option><option value="inner">內側</option></select><span></span></label>
+    <label class="row"><span>接線區寬度</span><input id="cnW" type="number" step="0.5" min="0.5" value="4"><span>mm</span></label>
+    <label class="row"><span>匯流環層</span><input id="cnRing" type="number" step="1" min="1" value="1"><span></span></label>
+    <label class="row"><span>引線層</span><input id="cnLead" type="number" step="1" min="1" value="2"><span></span></label>
+    <label class="row"><span>出線焊盤直徑</span><input id="cnPad" type="number" step="0.1" min="0.4" value="1.6"><span>mm</span></label>
+  </details>
+  <details class="grp" open data-g="電磁與工作點"><summary>電磁與工作點</summary>
+    <label class="row"><span>氣隙磁通密度峰值</span><input id="Bpk" type="number" step="0.05" value="0.45"><span>T</span></label>
+    <label class="row"><span>銅溫</span><input id="T" type="number" step="5" value="80"><span>°C</span></label>
+    <label class="row"><span>並聯支路數 a</span><input id="a" type="number" step="1" min="1" value="1"><span></span></label>
+    <label class="row"><span>目標轉矩</span><input id="Tq" type="number" step="0.01" value="0.05"><span>N·m</span></label>
+  </details>
+  <div class="btns"><button id="reset">回到範例參數</button></div>
+</aside>
+</div>
+<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.13</footer>
+<script>
+// ===== PCB 定子繞組產生器：核心計算（單位：mm、Ω、T、N·m） =====
+const TAU = Math.PI * 2;
+const PHASE_OF_BELT = [0, 2, 1]; // 每極三個相帶：A、-C、B
+
+function rhoCu(T) { return 1.724e-8 * (1 + 0.00393 * (T - 20)); } // Ω·m
+function cart(r, t) { return [r * Math.cos(t), r * Math.sin(t)]; }
+
+
+// ---------- 槽極配：槽星圖 ----------
+function starOfSlots(Q, P) {
+  const out = [];
+  for (let c = 0; c < Q; c++) {
+    const a = ((c * P * 360 / Q) % 360 + 360) % 360, x = (a + 30) % 360, sec = Math.floor(x / 60);
+    const map = [[0, 1], [2, -1], [1, 1], [0, -1], [2, 1], [1, -1]][sec];
+    out.push({ ph: map[0], pol: map[1], a });
+  }
+  return out;
+}
+function kwConc(Q, P) {
+  const st = starOfSlots(Q, P), A = st.filter(s => s.ph === 0);
+  const cnt = [0, 1, 2].map(k => st.filter(s => s.ph === k).length);
+  if (Q % 3 || cnt[0] !== cnt[1] || cnt[1] !== cnt[2] || !A.length) return { ok: false, kw: 0 };
+  let re = 0, im = 0; A.forEach(s => { re += s.pol * Math.cos(s.a * Math.PI / 180); im += s.pol * Math.sin(s.a * Math.PI / 180); });
+  const kd = Math.hypot(re, im) / A.length, kp = Math.abs(Math.sin(P * Math.PI / Q));
+  return { ok: kd > 0.5, kw: kd * kp, kd, kp };
+}
+function kwDist(q) { const g = Math.PI / (6 * q); return Math.sin(q * g) / (q * Math.sin(g)); }
+
+// 直線（在 r-θ 平面線性內插）取樣
+function linPath(r1, t1, r2, t2, K) {
+  const pts = [];
+  for (let i = 0; i <= K; i++) { const u = i / K; pts.push({ r: r1 + (r2 - r1) * u, t: t1 + (t2 - t1) * u }); }
+  return pts;
+}
+function arcPath(r, t1, t2) {
+  const K = Math.max(6, Math.ceil(Math.abs(t2 - t1) * r / 0.4));
+  return linPath(r, t1, r, t2, K);
+}
+// 走線寬度：相鄰平行走線的垂直間距 − 線距（等距楔形）
+function perpWidths(pts, delta, s) {
+  return pts.map((p, i) => {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    const dr = b.r - a.r, dc = p.r * (b.t - a.t);
+    const len = Math.hypot(dr, dc) || 1;
+    return p.r * delta * Math.abs(dr) / len - s;
+  });
+}
+function mkTrace(pts, w, meta) { return Object.assign({ pts, w }, meta); }
+function noSpike(w) { return w.map((v, i) => Math.min(v, w[Math.max(0, i - 1)], w[Math.min(w.length - 1, i + 1)])); }  // 轉角處取相鄰較窄者
+function applyConst(traces) { // 等寬：取這組走線的最窄處
+  let m = Infinity; traces.forEach(tr => tr.w.forEach(v => { if (v < m) m = v; }));
+  traces.forEach(tr => { tr.w = tr.w.map(() => m); });
+  return m;
+}
+function traceLen(tr) {
+  let L = 0;
+  for (let i = 1; i < tr.pts.length; i++) {
+    const a = cart(tr.pts[i - 1].r, tr.pts[i - 1].t), b = cart(tr.pts[i].r, tr.pts[i].t);
+    L += Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+  return L;
+}
+function traceR(tr, p) { // Ω；蝕刻因子使截面成梯形：有效寬 = w − t/EF
+  const k = rhoCu(p.T) * 1e3 / p.t, et = p.ef > 0 ? p.t / p.ef : 0;
+  let R = 0;
+  for (let i = 1; i < tr.pts.length; i++) {
+    const a = cart(tr.pts[i - 1].r, tr.pts[i - 1].t), b = cart(tr.pts[i].r, tr.pts[i].t);
+    const w = Math.max((tr.w[i - 1] + tr.w[i]) / 2 - et, 1e-3);
+    R += k * Math.hypot(b[0] - a[0], b[1] - a[1]) / w;
+  }
+  return R;
+}
+function minW(trs) { let m = Infinity; trs.forEach(tr => tr.w.forEach(v => { if (v < m) m = v; })); return m; }
+function viaRes(p, span) { // span：跨越的層間數
+  const L = p.L, h = p.tb / Math.max(1, L - 1), full = p.viaTech === 'through' || span >= L - 1;
+  const d = full || p.viaTech === 'seq' ? p.drill : p.ld, len = full ? p.tb : Math.max(1, span) * h;
+  const A = p.viaFill === 'filled' ? Math.PI * d * d / 4 : Math.PI * d * p.plating;
+  return rhoCu(p.T) * 1e3 * len / A;
+}
+function viaR(p) { return viaRes(p, 1); }
+// 反電勢相量：∫ r·e^{jPθ(r)} dr（只取 Ri..Ro 的有效區）
+function emfPhasor(pts, P, Ri, Ro, sign) {
+  let re = 0, im = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    const r1 = Math.max(Ri, Math.min(Ro, a.r)), r2 = Math.max(Ri, Math.min(Ro, b.r));
+    const dr = r2 - r1; if (dr === 0) continue;
+    const rm = (r1 + r2) / 2, tm = (a.t + b.t) / 2;
+    re += sign * rm * dr * Math.cos(P * tm); im += sign * rm * dr * Math.sin(P * tm);
+  }
+  return [re, im];
+}
+function skewTheta(base, r, p, skewRad) { return base + skewRad * ((r - p.Ri) / (p.Ro - p.Ri) - 0.5); }
+function legPts(base, p, skewRad, K) {
+  const pts = [];
+  for (let i = 0; i <= K; i++) { const r = p.Ri + (p.Ro - p.Ri) * i / K; pts.push({ r, t: skewTheta(base, r, p, skewRad) }); }
+  return pts;
+}
+
+// ---------- 拓樸一：集中式螺旋 ----------
+function buildSpiral(p) {
+  const drc = [], notes = [];
+  const Qi = Math.max(3, Math.round(p.Qs)), N = Math.max(1, Math.round(p.Nt));
+  const star = starOfSlots(Qi, p.P), kc = kwConc(Qi, p.P);
+  if (!kc.ok) drc.push({ ok: false, msg: `${Qi} 槽 ${2 * p.P} 極不是平衡的三相組合` });
+  const delta = TAU / (Qi * 2 * N), Phi = Math.PI / Qi;
+  const skewRad = p.skewDeg * Math.PI / 180 / p.P;
+  const hIn = p.Ri - p.Rb, hOut = p.Re - p.Ro;
+  const pIn = hIn / N, pOut = hOut / N;
+  const traces = [], vias = [];
+  let S = [0, 0];
+  const legs = [], exts = [], arcs = [];
+  for (let c = 0; c < Qi; c++) {
+    const tc = c * TAU / Qi, ph = star[c].ph, pol = star[c].pol;
+    for (let k = 0; k < N; k++) {
+      const phi = Phi - (k + 0.5) * delta, j = N - 1 - k;
+      const rOA = p.Ro + (j + 0.5) * pOut, rIA = p.Ri - (j + 0.5) * pIn;
+      const sides = [[tc - phi, -1], [tc + phi, 1]];
+      const endO = [], endI = [];
+      sides.forEach(([b, sg]) => {
+        const lp = legPts(b, p, skewRad, 12);
+        const leg = mkTrace(lp, perpWidths(lp, delta, p.s), { layer: 'top', ph, kind: 'active', coil: c });
+        legs.push(leg); traces.push(leg);
+        if (ph === 0) { const e = emfPhasor(lp, p.P, p.Ri, p.Ro, sg * pol); S[0] += e[0] * p.L; S[1] += e[1] * p.L; }
+        const tO = lp[lp.length - 1].t, tI = lp[0].t;
+        endO.push(tO); endI.push(tI);
+        const eo = linPath(p.Ro, tO, rOA, tO, 4), ei = linPath(p.Ri, tI, rIA, tI, 4);
+        const exO = mkTrace(eo, perpWidths(eo, delta, p.s), { layer: 'top', ph, kind: 'outer', coil: c });
+        const exI = mkTrace(ei, perpWidths(ei, delta, p.s), { layer: 'top', ph, kind: 'inner', coil: c });
+        exts.push(exO, exI); traces.push(exO, exI);
+      });
+      const ao = arcPath(rOA, endO[0], endO[1]), ai = arcPath(rIA, endI[0], endI[1]);
+      const arcO = mkTrace(ao, ao.map(() => pOut - p.s), { layer: 'top', ph, kind: 'outer', coil: c });
+      const arcI = mkTrace(ai, ai.map(() => pIn - p.s), { layer: 'top', ph, kind: 'inner', coil: c });
+      arcs.push(arcO, arcI); traces.push(arcO, arcI);
+    }
+    vias.push({ r: (p.Ri + p.Ro) / 2, t: tc, pair: true, center: true, ph });
+  }
+  if (p.wmode === 'const') applyConst(legs.concat(exts));
+  const rep = { active: 0, outer: 0, inner: 0, via: 0 };
+  traces.filter(tr => tr.coil === 0).forEach(tr => { rep[tr.kind] += traceR(tr, p); });
+  rep.via = viaR(p);
+  const Rcoil = rep.active + rep.outer + rep.inner + rep.via, nA = star.filter(s => s.ph === 0).length;
+  Object.keys(rep).forEach(k => { rep[k] /= (2 * N); });
+  const wAct = minW(legs), wArcO = pOut - p.s, wArcI = pIn - p.s;
+  drc.push({ ok: hIn > 0 && hOut > 0, msg: `端部徑向空間 內 ${hIn.toFixed(2)} / 外 ${hOut.toFixed(2)} mm` });
+  drc.push({ ok: minW(legs.concat(exts)) >= p.wmin, msg: `有效邊與延伸段最窄 ${minW(legs.concat(exts)).toFixed(3)} mm（下限 ${p.wmin}）` });
+  drc.push({ ok: wArcI >= p.wmin, msg: `內圈弧寬 ${wArcI.toFixed(3)} mm，嵌套 ${N} 層` });
+  drc.push({ ok: wArcO >= p.wmin, msg: `外圈弧寬 ${wArcO.toFixed(3)} mm，嵌套 ${N} 層` });
+  notes.push(`${Qi} 槽 ${2 * p.P} 極，每相 ${nA} 個線圈，每線圈每層 ${N} 匝`);
+  const chain = traces.filter(tr => tr.coil === 0).map(tr => ({ tr })).concat([{ via: vias[0] }]);
+  return { name: '集中式平面螺旋（三相同層）', key: 'spiral', traces, vias, rep, S, cnt: 1, drc, notes, layersPerSet: 1, chain,
+    direct: { R: p.L * nA * Rcoil, cond: p.L * nA * 2 * N },
+    widths: { act: wAct, endI: wArcI, endO: wArcO } };
+}
+
+// ---------- 拓樸二：分佈式（波繞）＋雙層斜端部 ----------
+function buildDist2(p, lap) {
+  const drc = [], notes = [];
+  const C = 3 * p.n, Ct = 2 * p.P * C, delta = TAU / Ct, D = Math.PI / (2 * p.P);
+  const Din = lap ? -(C - 1) * delta / 2 : D;   // 疊繞：內端反向回接，跨 (C-1) 個位置
+  const skewRad = p.skewDeg * Math.PI / 180 / p.P;
+  const hIn = p.Ri - p.Rb, hOut = p.Re - p.Ro;
+  const traces = [], vias = [];
+  const legs = [], ends = [], look = {}, viaIn = [], viaOut = [];
+  let S = [0, 0];
+  const rVi = p.Ri - hIn, rVo = p.Ro + hOut;
+  for (let m = 0; m < Ct; m++) {
+    const j = Math.floor(m / C), k = m % C, belt = Math.floor(k / p.n), ph = PHASE_OF_BELT[belt];
+    const sign = (j % 2 === 0) ? 1 : -1;
+    const base = m * delta + delta / 2;
+    ['top', 'bot'].forEach(layer => {
+      const lp = legPts(base, p, skewRad, 12);
+      const leg = mkTrace(lp, perpWidths(lp, delta, p.s), { layer, ph, kind: 'active', m });
+      legs.push(leg); traces.push(leg);
+      if (layer === 'top' && belt === 0) { const e = emfPhasor(lp, p.P, p.Ri, p.Ro, sign); S[0] += e[0]; S[1] += e[1]; }
+      const tI = lp[0].t, tO = lp[lp.length - 1].t;
+      let ip, op;
+      if (layer === 'top') { ip = linPath(p.Ri, tI, rVi, tI + Din, 16); op = linPath(rVo, tO - D, p.Ro, tO, 16); }
+      else { ip = linPath(rVi, tI - Din, p.Ri, tI, 16); op = linPath(p.Ro, tO, rVo, tO + D, 16); }
+      const ti = mkTrace(ip, perpWidths(ip, delta, p.s), { layer, ph, kind: 'inner', m });
+      const to = mkTrace(op, perpWidths(op, delta, p.s), { layer, ph, kind: 'outer', m });
+      ends.push(ti, to); traces.push(ti, to);
+      if (layer === 'top') { const vi = { r: rVi, t: tI + Din, pair: true, ph }, vo = { r: rVo, t: tO + D, pair: true, ph }; vias.push(vi, vo); viaIn[m] = vi; viaOut[m] = vo; }
+      look[layer + '|active|' + m] = leg; look[layer + '|inner|' + m] = ti; look[layer + '|outer|' + m] = to;
+    });
+  }
+  const chain = [];
+  const md = x => ((x % Ct) + Ct) % Ct;
+  if (lap) {
+    let mm = 0;
+    for (let st = 0; st < p.n; st++) {
+      const mb = md(mm - C);
+      chain.push({ tr: look['top|active|' + mm] }, { tr: look['top|outer|' + mm] }, { via: viaOut[mb] }, { tr: look['bot|outer|' + mb] }, { tr: look['bot|active|' + mb] }, { tr: look['bot|inner|' + mb] }, { via: viaIn[md(mm - 1)] }, { tr: look['top|inner|' + md(mm - 1)] });
+      mm = md(mm - 1);
+    }
+  }
+  for (let st = 0; !lap && st < 2 * p.P; st++) {
+    const mm = (st * C) % Ct;
+    if (st % 2 === 0) chain.push({ tr: look['top|outer|' + mm] }, { tr: look['top|active|' + mm] }, { tr: look['top|inner|' + mm] }, { via: viaIn[mm] });
+    else chain.push({ tr: look['bot|inner|' + mm] }, { tr: look['bot|active|' + mm] }, { tr: look['bot|outer|' + mm] }, { via: viaOut[mm] });
+  }
+  if (p.wmode === 'const') { applyConst(legs); applyConst(ends.filter(e => e.kind === 'inner')); applyConst(ends.filter(e => e.kind === 'outer')); }
+  const rep = { active: 0, outer: 0, inner: 0, via: viaR(p) };
+  traces.filter(tr => tr.m === 0 && tr.layer === 'top').forEach(tr => { rep[tr.kind] += traceR(tr, p); });
+  const wAct = minW(legs), wI = minW(ends.filter(e => e.kind === 'inner')), wO = minW(ends.filter(e => e.kind === 'outer'));
+  const pad = p.drill + 2 * p.ring;
+  const pitchVi = rVi * delta * p.viaRows, pitchVo = rVo * delta * p.viaRows;
+  drc.push({ ok: p.L % 2 === 0, msg: `層數 ${p.L}（需偶數）` });
+  drc.push({ ok: hIn > 0 && hOut > 0, msg: `端部徑向空間 內 ${hIn.toFixed(2)} / 外 ${hOut.toFixed(2)} mm` });
+  drc.push({ ok: wAct >= p.wmin, msg: `有效邊最窄 ${wAct.toFixed(3)} mm（下限 ${p.wmin}）` });
+  drc.push({ ok: wI >= p.wmin, msg: `內圈斜端部最窄 ${wI.toFixed(3)} mm` });
+  drc.push({ ok: wO >= p.wmin, msg: `外圈斜端部最窄 ${wO.toFixed(3)} mm` });
+  drc.push({ ok: pitchVi >= pad + p.s, msg: `內圈過孔間距 ${pitchVi.toFixed(3)} mm（需 ≥ ${(pad + p.s).toFixed(3)}）` });
+  drc.push({ ok: pitchVo >= pad + p.s, msg: `外圈過孔間距 ${pitchVo.toFixed(3)} mm` });
+  notes.push(`每層每極 ${C} 條導體；端部分上下兩層斜走，不交叉、不嵌套`);
+  notes.push(lap ? '疊繞：外端前進一個極距、內端退回 (C−1) 個位置，每匝淨退一格；內端斜段較短' : '波繞：兩端都前進半個極距，每匝前進一個極對');
+  return { name: lap ? '分佈式疊繞（雙層斜接端部）' : '分佈式波繞（雙層斜接端部）', key: lap ? 'lap' : 'dist2', traces, vias, rep, S, cnt: 2 * p.P * p.n, drc, notes, layersPerSet: 2, chain,
+    widths: { act: wAct, endI: wI, endO: wO } };
+}
+
+// ---------- 拓樸三：菱形雙層 ----------
+function buildRhombic(p, invo) {
+  const drc = [], notes = [];
+  const C = 3 * p.n, Ct = 2 * p.P * C, delta = TAU / Ct, D = Math.PI / (2 * p.P);
+  const traces = [], vias = [], legs = [], vRi = [], vRo = [], topL = [], botL = [];
+  const invMin = invF(p.Ro, p.Ri * 0.99999) - invF(p.Ri, p.Ri * 0.99999);   // 漸開線最小角行程
+  let S = [0, 0];
+  for (let m = 0; m < Ct; m++) {
+    const j = Math.floor(m / C), k = m % C, belt = Math.floor(k / p.n), ph = PHASE_OF_BELT[belt];
+    const sign = (j % 2 === 0) ? 1 : -1;
+    const base = m * delta + delta / 2;
+    let tp, bp;
+    if (invo) {
+      tp = []; bp = []; const lg = Math.log(p.Ro / p.Ri);
+      for (let i = 0; i <= 28; i++) { const r = p.Ri + (p.Ro - p.Ri) * i / 28; tp.push({ r, t: base + D * Math.log(r / p.Ri) / lg }); }
+      for (let i = 0; i <= 28; i++) { const r = p.Ro - (p.Ro - p.Ri) * i / 28; bp.push({ r, t: base + D + D * (1 - Math.log(r / p.Ri) / lg) }); }
+    } else { tp = linPath(p.Ri, base, p.Ro, base + D, 24); bp = linPath(p.Ro, base + D, p.Ri, base + 2 * D, 24); }
+    const lt = mkTrace(tp, perpWidths(tp, delta, p.s), { layer: 'top', ph, kind: 'active', m });
+    const lb = mkTrace(bp, perpWidths(bp, delta, p.s), { layer: 'bot', ph, kind: 'active', m });
+    legs.push(lt, lb); traces.push(lt, lb);
+    if (belt === 0) { const e = emfPhasor(tp, p.P, p.Ri, p.Ro, sign); S[0] += e[0]; S[1] += e[1]; }
+    const vI = { r: p.Ri, t: base, pair: true, ph }, vO = { r: p.Ro, t: base + D, pair: true, ph };
+    vias.push(vI, vO); vRi[m] = vI; vRo[m] = vO; topL[m] = lt; botL[m] = lb;
+  }
+  const chain = [];
+  for (let st = 0; st < 2 * p.P; st++) { const mm = (st * C) % Ct; chain.push({ tr: topL[mm] }, { via: vRo[mm] }, { tr: botL[mm] }, { via: vRi[(mm + C) % Ct] }); }
+  if (p.wmode === 'const') applyConst(legs);
+  const rep = { active: traceR(legs[0], p), outer: 0, inner: 0, via: viaR(p) };
+  const wAct = minW(legs), pad = p.drill + 2 * p.ring;
+  const pitchVi = p.Ri * delta * p.viaRows;
+  drc.push({ ok: p.L % 2 === 0, msg: `層數 ${p.L}（需偶數）` });
+  drc.push({ ok: wAct >= p.wmin, msg: `斜向有效邊最窄 ${wAct.toFixed(3)} mm（下限 ${p.wmin}）` });
+  drc.push({ ok: pitchVi >= pad + p.s, msg: `Ri 處過孔間距 ${pitchVi.toFixed(3)} mm（需 ≥ ${(pad + p.s).toFixed(3)}）` });
+  notes.push(invo ? '沒有端部區；導體為等角螺線（對數螺線），與徑向夾角處處相同' : '沒有端部區；每段直線斜跨半個極距，反電勢含斜繞損失');
+  notes.push(`漸開線（等寬）需要的最小角行程為 ${(invMin * p.P * 180 / Math.PI).toFixed(0)}°電，${invMin <= D ? '小於' : '大於'}每段需要的 ${(D * p.P * 180 / Math.PI).toFixed(0)}°電，${invMin <= D ? '這組尺寸可以改用漸開線' : '這組尺寸無法用漸開線接上，故以等角螺線實作曲線斜交'}`);
+  return { name: invo ? '等角螺線繞組（雙層曲線斜交）' : '菱形繞組（雙層直線斜交）', key: invo ? 'logsp' : 'rhombic', traces, vias, rep, S, cnt: 2 * p.P * p.n, drc, notes, layersPerSet: 2, chain,
+    widths: { act: wAct, endI: NaN, endO: NaN } };
+}
+
+
+// ---------- 拓樸四：階梯菱形（單板多層，盲孔逐層下降） ----------
+// 菱形頂點：左 (rm, θ)、上 (Ro, θ+Δ)、右 (rm, θ+2Δ)、下 (Ri, θ+Δ)
+// 「<」= 下交點 → 左頂點 → 上頂點（向外），「>」= 上頂點 → 右頂點 → 下交點（向內）
+// 相鄰兩菱形錯開間格角 σ；「>」的下段與下一個「<」的下段交點即換層點
+
+// ---------- 階梯菱形・對角連續（逐層錯位）：每往下一層整體錯開一格 ----------
+// 第 k 條走線在第 n 層的位置 θ = t0 + (k + n)·s；偶數層走「<」、奇數層走「>」
+// 頂點換層：在外圈錯開半格（兩層在該處都沒有其他走線）再打孔；底部換層：兩斜段交點
+function buildStairDiag(p) {
+  const drc = [], notes = [];
+  const P = p.P, L = p.L, Ntr = Math.max(1, Math.round(p.stTracks || p.stN || 1));
+  const Dm = p.stSpan * Math.PI / 180 / P, sm = p.stStep * Math.PI / 180 / P;
+  const rm = (p.Ri + p.Ro) / 2, h = rm - p.Ri;
+  const flip = p.cnZone !== 'inner', M = r => flip ? p.Ri + p.Ro - r : r;
+  const eTop = Math.max(0.3, Math.min(1.2, (p.Re - p.Ro) / 2));
+  const uJ = sm < 2 * Dm ? 1 - sm / (2 * Dm) : 1, vJ = 1 - uJ;
+  const coils = [];
+  for (let pp = 0; pp < P; pp++) for (let ph = 0; ph < 3; ph++) coils.push({ pp, ph, t0: pp * TAU / P + ph * (2 * Math.PI / 3) / P });
+  // 同層同向斜段最小角間距
+  const angs = {};
+  coils.forEach(c => { for (let k = 0; k < Ntr; k++) for (let n = 0; n < L; n++) (angs[n] = angs[n] || []).push(norm2(c.t0 + (k + n) * sm)); });
+  let eps = Infinity;
+  Object.values(angs).forEach(a => { a.sort((x, y) => x - y); for (let i = 0; i < a.length; i++) { const g = i ? a[i] - a[i - 1] : a[0] + TAU - a[a.length - 1]; if (a.length > 1 && g > 1e-9 && g < eps) eps = g; } });
+  if (!Number.isFinite(eps)) eps = TAU / P;
+  const traces = [], vias = [], legs = [], links = [];
+  let S = [0, 0];
+  const chain = [];
+  const P2 = (r, t) => ({ r: M(r), t });
+  const seg = (r1, t1, r2, t2, K) => linPath(M(r1), t1, M(r2), t2, K || 10);
+  const nRet = Math.max(1, Ntr - 1), dRet = (p.Ri - p.Rb) / (nRet + 1);   // 每條回接線各用一個半徑，依序往外
+  coils.forEach((c, ci) => {
+    for (let k = 0; k < Ntr; k++) {
+      for (let n = 0; n < L; n++) {
+        const th = c.t0 + (k + n) * sm, last = n === L - 1;
+        let pts;
+        if (n % 2 === 0) {          // 「<」
+          let r0 = p.Ri, t0 = th + Dm;
+          if (n > 0) { r0 = p.Ri + vJ * h; t0 = th + Dm - vJ * Dm; }
+          pts = seg(r0, t0, rm, th).concat(seg(rm, th, p.Ro, th + Dm).slice(1));
+        } else {                    // 「>」
+          let r1 = p.Ri, t1 = th + Dm;
+          if (!last) { r1 = rm - uJ * h; t1 = th + 2 * Dm - uJ * Dm; }
+          pts = seg(p.Ro, th + Dm, rm, th + 2 * Dm).concat(seg(rm, th + 2 * Dm, r1, t1).slice(1));
+        }
+        const tr = mkTrace(pts, noSpike(perpWidths(pts, eps, p.s)), { layer: n, ph: c.ph, kind: 'active', coil: ci });
+        legs.push(tr); traces.push(tr);
+        if (c.ph === 0) { const e = emfPhasor(pts, P, p.Ri, p.Ro, 1); S[0] += e[0]; S[1] += e[1]; }
+        if (ci === 0) chain.push({ tr });
+        if (last) continue;
+        if (n % 2 === 0) {          // 頂點：外圈錯開半格換層
+          const a = th + Dm, b = th + Dm + sm / 2, rr = p.Ro + eTop;
+          const j1 = mkTrace(seg(p.Ro, a, rr, a, 3).concat(arcPath(M(rr), a, b).slice(1)), null, { layer: n, ph: c.ph, kind: 'outer', coil: ci });
+          const j2 = mkTrace(arcPath(M(rr), b, b + sm / 2).concat(seg(rr, b + sm / 2, p.Ro, b + sm / 2, 3).slice(1)), null, { layer: n + 1, ph: c.ph, kind: 'outer', coil: ci });
+          links.push(j1, j2); traces.push(j1, j2);
+          const v = { r: M(rr), t: b, from: n, to: n + 1, coil: ci, ph: c.ph }; vias.push(v);
+          if (ci === 0) chain.push({ tr: j1 }, { via: v }, { tr: j2 });
+        } else {                    // 底部交點換層
+          const v = { r: M(rm - uJ * h), t: th + 2 * Dm - uJ * Dm, from: n, to: n + 1, coil: ci, ph: c.ph, junction: true }; vias.push(v);
+          if (ci === 0) chain.push({ via: v });
+        }
+      }
+      // 走線之間：回到頂層的通孔與巢狀回接線
+      if (k < Ntr - 1) {
+        const endN = L - 1, thE = c.t0 + (k + endN) * sm, thS = c.t0 + (k + 1) * sm;
+        const tEnd = endN % 2 === 1 ? thE + Dm : thE + Dm, rEnd = endN % 2 === 1 ? p.Ri : p.Ro;
+        const tS = thS + Dm, rr = p.Ri - (k + 1) * dRet;
+        let ret;
+        if (rEnd === p.Ri) ret = seg(p.Ri, tEnd, rr, tEnd, 3).concat(arcPath(M(rr), tS, tEnd).reverse().slice(1));
+        else ret = seg(p.Ro, tEnd, p.Ro + eTop, tEnd, 3).concat(arcPath(M(p.Ro + eTop), tS, tEnd).reverse().slice(1));
+        const rt = mkTrace(ret, null, { layer: endN, ph: c.ph, kind: 'inner', coil: ci });
+        const up = mkTrace(seg(rr, tS, p.Ri, tS, 3), null, { layer: 0, ph: c.ph, kind: 'inner', coil: ci });
+        links.push(rt, up); traces.push(rt, up);
+        const v = { r: M(rEnd === p.Ri ? rr : p.Ro + eTop), t: tS, from: 0, to: endN, coil: ci, ph: c.ph, ret: true }; vias.push(v);
+        if (ci === 0) chain.push({ tr: rt }, { via: v }, { tr: up });
+      }
+    }
+  });
+  const wLink = Math.max(0.05, Math.min(dRet - p.s, (Math.min(p.Re - p.Ro, eTop * 2)) - p.s, 0.6));
+  links.forEach(t => { t.w = t.pts.map(() => wLink); });
+  if (p.wmode === 'const') applyConst(legs);
+  let Rc = 0, Rv = 0;
+  traces.filter(t => t.coil === 0).forEach(t => { Rc += traceR(t, p); });
+  vias.filter(v => v.coil === 0).forEach(v => { Rv += viaRes(p, Math.abs(v.to - v.from)); });
+  const nCond = L * Ntr;
+  const rep = { active: 0, outer: 0, inner: 0, via: Rv / nCond };
+  traces.filter(t => t.coil === 0).forEach(t => { rep[t.kind] += traceR(t, p) / nCond; });
+  const wAct = minW(legs), pad = p.drill + 2 * p.ring;
+  const vmin = viaMinDist(vias, p);
+  const xs = sameLayerCrossings(traces);
+  // 疊層方向斜極係數：同一條走線各層導體錯開 s
+  const se = sm * P, ks = Math.abs(Math.sin(L * se / 2) / (L * Math.sin(se / 2) || 1));
+  const k5 = Math.abs(Math.sin(5 * L * se / 2) / (L * Math.sin(5 * se / 2) || 1)), k7 = Math.abs(Math.sin(7 * L * se / 2) / (L * Math.sin(7 * se / 2) || 1));
+  drc.push({ ok: sm < 2 * Dm, msg: `每層錯位 ${p.stStep}°電 需小於菱形全寬 ${2 * p.stSpan}°電` });
+  drc.push({ ok: wAct >= p.wmin, msg: `斜段最窄 ${wAct.toFixed(3)} mm（下限 ${p.wmin}）` });
+  drc.push({ ok: wLink >= p.wmin, msg: `換層錯位段與回接線寬 ${wLink.toFixed(3)} mm` });
+  drc.push({ ok: !Number.isFinite(vmin) || vmin >= pad + p.s, msg: `過孔中心最小距離 ${Number.isFinite(vmin) ? vmin.toFixed(3) : '–'} mm（需 ≥ ${(pad + p.s).toFixed(3)}）` });
+  drc.push({ ok: xs.length === 0, msg: xs.length ? `同層走線交叉 ${xs.length} 處` : '同層走線無交叉' });
+  notes.push(`每線圈 ${Ntr} 條階梯走線，每條穿過 ${L} 層；疊層斜極係數 基波 ${ks.toFixed(3)}、5 次 ${k5.toFixed(3)}、7 次 ${k7.toFixed(3)}`);
+  return { name: '階梯式多層菱形（盲孔逐層換層）', key: 'stair', traces, vias, rep, S, cnt: 1, drc, notes, layersPerSet: 0, chain, crossings: xs,
+    direct: { R: P * (Rc + Rv), cond: P * nCond }, widths: { act: wAct, endI: NaN, endO: NaN }, skew: { ks, k5, k7 }, diag: { Ntr } };
+}
+
+function buildStair(p) {
+  if (p.stMode === 'diag') return buildStairDiag(p);
+  const drc = [], notes = [];
+  const P = p.P, L = p.L, Nd = Math.max(1, Math.round(p.stN));
+  const Dm = p.stSpan * Math.PI / 180 / P, sm = p.stStep * Math.PI / 180 / P;
+  const rm = (p.Ri + p.Ro) / 2, half = p.stMode !== 'full';
+  const layerL = j => half ? (2 * j) % L : j % L, layerR = j => half ? (2 * j + 1) % L : (j + 1) % L;
+  const uJ = sm < 2 * Dm ? 1 - sm / (2 * Dm) : 1;            // 交點在「>」下段的位置
+  const coils = [];
+  for (let pp = 0; pp < P; pp++) for (let ph = 0; ph < 3; ph++) coils.push({ pp, ph, t0: pp * TAU / P + ph * (2 * Math.PI / 3) / P });
+  // 同層同向菱形的最小角間距（決定線寬）
+  const angs = {};
+  coils.forEach(c => { for (let j = 0; j < Nd; j++) { const kL = layerL(j), kR = layerR(j); const t = norm2(c.t0 + j * sm);
+    (angs['L' + kL] = angs['L' + kL] || []).push(t); (angs['R' + kR] = angs['R' + kR] || []).push(t); } });
+  let eps = Infinity, gmax = 0;
+  Object.values(angs).forEach(a => { a.sort((x, y) => x - y); for (let i = 0; i < a.length; i++) { const g = i ? a[i] - a[i - 1] : a[0] + TAU - a[a.length - 1]; if (a.length > 1 && g > 1e-9 && g < eps) eps = g; if (a.length > 1 && g > gmax) gmax = g; } });
+  if (!Number.isFinite(eps)) eps = TAU / P;
+  const traces = [], vias = [], legs = [];
+  let S = [0, 0];
+  const chain = [];
+  const flip = p.cnZone !== 'inner', M = r => flip ? p.Ri + p.Ro - r : r;   // 起繞點在外側時沿半徑翻轉
+  const seg = (r1, t1, r2, t2) => linPath(M(r1), t1, M(r2), t2, 10);
+  coils.forEach((c, ci) => {
+    for (let j = 0; j < Nd; j++) {
+      const th = c.t0 + j * sm, kL = layerL(j), kR = layerR(j);
+      // 「<」
+      let startR = p.Ri, startT = th + Dm;
+      if (j > 0) { const v = 1 - uJ; startR = p.Ri + v * (rm - p.Ri); startT = th + Dm - v * Dm; }
+      const lp = seg(startR, startT, rm, th).concat(seg(rm, th, p.Ro, th + Dm).slice(1));
+      // 「>」
+      let endR = p.Ri, endT = th + Dm;
+      if (j < Nd - 1) { endR = rm - uJ * (rm - p.Ri); endT = th + 2 * Dm - uJ * Dm; }
+      const rp = seg(p.Ro, th + Dm, rm, th + 2 * Dm).concat(seg(rm, th + 2 * Dm, endR, endT).slice(1));
+      const tl = mkTrace(lp, noSpike(perpWidths(lp, eps, p.s)), { layer: kL, ph: c.ph, kind: 'active', coil: ci });
+      const tr = mkTrace(rp, noSpike(perpWidths(rp, eps, p.s)), { layer: kR, ph: c.ph, kind: 'active', coil: ci });
+      legs.push(tl, tr); traces.push(tl, tr);
+      if (c.ph === 0) [lp, rp].forEach(pts => { const e = emfPhasor(pts, P, p.Ri, p.Ro, 1); S[0] += e[0]; S[1] += e[1]; });
+      const vTop = { r: M(p.Ro), t: th + Dm, from: kL, to: kR, coil: ci, ph: c.ph };
+      if (kL !== kR) vias.push(vTop);
+      let vJ = null;
+      if (j < Nd - 1) { const kN = layerL(j + 1); vJ = { r: M(endR), t: endT, from: kR, to: kN, coil: ci, junction: true, ph: c.ph }; if (kN !== kR) vias.push(vJ); }
+      if (ci === 0) { chain.push({ tr: tl }); if (kL !== kR) chain.push({ via: vTop }); chain.push({ tr: tr }); if (vJ && vJ.from !== vJ.to) chain.push({ via: vJ }); }
+    }
+  });
+  if (p.wmode === 'const') applyConst(legs);
+  // 每線圈電阻
+  const viaRk = v => viaRes(p, Math.abs(v.to - v.from));
+  let Rc = 0, Rv = 0;
+  traces.filter(t => t.coil === 0).forEach(t => { Rc += traceR(t, p); });
+  vias.filter(v => v.coil === 0).forEach(v => { Rv += viaRk(v); });
+  const nCond = 2 * Nd;
+  const rep = { active: Rc / nCond, outer: 0, inner: 0, via: Rv / nCond };
+  const wAct = minW(legs), pad = p.drill + 2 * p.ring;
+  // 過孔間距
+  const vmin = viaMinDist(vias, p);
+  const xs = sameLayerCrossings(traces);
+  const nThrough = vias.filter(v => v.coil === 0 && Math.abs(v.to - v.from) > 1).length;
+  if (half) drc.push({ ok: L % 2 === 0, msg: `層數 ${L}（需偶數）` });
+  drc.push({ ok: sm < 2 * Dm, msg: `間格角 ${p.stStep}°電 需小於菱形全寬 ${2 * p.stSpan}°電` });
+  drc.push({ ok: wAct >= p.wmin, msg: `斜段最窄 ${wAct.toFixed(3)} mm（下限 ${p.wmin}）` });
+  drc.push({ ok: !Number.isFinite(vmin) || vmin >= pad + p.s, msg: `過孔中心最小距離 ${Number.isFinite(vmin) ? vmin.toFixed(3) : '–'} mm（需 ≥ ${(pad + p.s).toFixed(3)}）` });
+  drc.push({ ok: xs.length === 0, msg: xs.length ? `同層走線交叉 ${xs.length} 處` : '同層走線無交叉' });
+  notes.push(`每極對每相一個線圈，每線圈 ${Nd} 個菱形；每${half ? '半個菱形' : '個菱形'}下降一層`);
+  if (gmax > eps * 1.5) notes.push(`同層斜段間隔不均：最小 ${(eps * P * 180 / Math.PI).toFixed(0)}°電、最大 ${(gmax * P * 180 / Math.PI).toFixed(0)}°電，線寬受最小間隔限制；可調間格角讓分佈更均勻`);
+  notes.push(`每線圈盲孔 ${vias.filter(v => v.coil === 0).length - nThrough} 個、回到頂層的通孔 ${nThrough} 個`);
+  return { name: '階梯式多層菱形（盲孔逐層換層）', key: 'stair', traces, vias, rep, S, cnt: 1, drc, notes, layersPerSet: 0, chain, crossings: xs,
+    direct: { R: P * (Rc + Rv), cond: 2 * Nd * P }, widths: { act: wAct, endI: NaN, endO: NaN } };
+}
+function viaMinDist(vias, p) { // 只比較層範圍有重疊的孔（通孔製程全部重疊）
+  const L = p.L, th = p.viaTech === 'through';
+  const sp = vias.map(v => th ? [0, L - 1] : [Math.min(v.from, v.to), Math.max(v.from, v.to)]), vc = vias.map(v => cart(v.r, v.t));
+  let m = Infinity;
+  for (let i = 0; i < vc.length; i++) for (let k = i + 1; k < vc.length; k++) {
+    if (sp[i][1] < sp[k][0] || sp[k][1] < sp[i][0]) continue;
+    const d = Math.hypot(vc[i][0] - vc[k][0], vc[i][1] - vc[k][1]); if (d < m) m = d;
+  }
+  return m;
+}
+function norm2(t) { return ((t % TAU) + TAU) % TAU; }
+// 同層中心線交叉（排除端點相接）
+function sameLayerCrossings(traces) {
+  const byL = {}; traces.forEach((t, i) => { (byL[t.layer] = byL[t.layer] || []).push(t); });
+  const out = [];
+  Object.keys(byL).forEach(l => {
+    const ts = byL[l].map(t => { const c = t.pts.map(q => cart(q.r, q.t)); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; c.forEach(([x, y]) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }); return { c, x0, x1, y0, y1 }; });
+    for (let a = 0; a < ts.length; a++) for (let b = a + 1; b < ts.length; b++) {
+      const A = ts[a], B = ts[b];
+      if (A.x1 < B.x0 || B.x1 < A.x0 || A.y1 < B.y0 || B.y1 < A.y0) continue;
+      const ends = [A.c[0], A.c[A.c.length - 1], B.c[0], B.c[B.c.length - 1]];
+      let hit = null;
+      for (let i = 1; i < A.c.length && !hit; i++) for (let k = 1; k < B.c.length && !hit; k++) {
+        const P1 = A.c[i - 1], P2 = A.c[i], Q1 = B.c[k - 1], Q2 = B.c[k];
+        const d = (P2[0] - P1[0]) * (Q2[1] - Q1[1]) - (P2[1] - P1[1]) * (Q2[0] - Q1[0]); if (Math.abs(d) < 1e-12) continue;
+        const u = ((Q1[0] - P1[0]) * (Q2[1] - Q1[1]) - (Q1[1] - P1[1]) * (Q2[0] - Q1[0])) / d;
+        const v = ((Q1[0] - P1[0]) * (P2[1] - P1[1]) - (Q1[1] - P1[1]) * (P2[0] - P1[0])) / d;
+        if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+        const X = [P1[0] + u * (P2[0] - P1[0]), P1[1] + u * (P2[1] - P1[1])];
+        if (ends.some(e => Math.hypot(e[0] - X[0], e[1] - X[1]) < 1e-4)) continue;
+        hit = X;
+      }
+      if (hit) out.push({ x: hit[0], y: hit[1], layer: +l });
+    }
+  });
+  return out;
+}
+
+
+function invF(r, rb) { const x = Math.sqrt(Math.max(0, r * r / (rb * rb) - 1)); return x - Math.atan(x); }
+function solveBase(Ri, Ro, D) { // 漸開線基圓：使 Ri→Ro 的角行程 = D
+  let lo = 1e-3, hi = Ri * 0.99999;
+  if (invF(Ro, hi) - invF(Ri, hi) > D) return hi;
+  for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (invF(Ro, m) - invF(Ri, m) > D) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+
+// ---------- 每極線圈（每相獨立層） ----------
+function buildPole(p) {
+  const drc = [], notes = [];
+  const P = p.P, L = p.L, N = Math.max(1, Math.round(p.Nt)), alt = p.poleAlt === 1, cpl = alt ? P : 2 * P;   // 隔極：每對極一個線圈
+  const Phi = (alt ? 2 : 1) * Math.PI / (2 * P), delta = 2 * Phi / (2 * N);   // 隔極時線圈可佔兩個極距
+  const hIn = p.Ri - p.Rb, hOut = p.Re - p.Ro, pIn = hIn / N, pOut = hOut / N;
+  const traces = [], vias = [], legs = [], exts = [];
+  let S = [0, 0];
+  for (let i = 0; i < L; i++) {
+    const ph = i % 3, off = ph * (2 * Math.PI / 3) / P;
+    for (let c = 0; c < cpl; c++) {
+      const tc = c * (alt ? 2 : 1) * Math.PI / P + Math.PI / (2 * P) + off, dir = !alt && c % 2 ? -1 : 1, coil = i * 1000 + c;
+      for (let k = 0; k < N; k++) {
+        const phi = Phi - (k + 0.5) * delta, j = N - 1 - k;
+        const rOA = p.Ro + (j + 0.5) * pOut, rIA = p.Ri - (j + 0.5) * pIn;
+        [[tc - phi, -dir], [tc + phi, dir]].forEach(([b, sg]) => {
+          const lp = linPath(p.Ri, b, p.Ro, b, 12);
+          const leg = mkTrace(lp, perpWidths(lp, delta, p.s), { layer: i, ph, kind: 'active', coil });
+          legs.push(leg); traces.push(leg);
+          if (ph === 0) { const e = emfPhasor(lp, P, p.Ri, p.Ro, sg); S[0] += e[0]; S[1] += e[1]; }
+          const eo = linPath(p.Ro, b, rOA, b, 4), ei = linPath(p.Ri, b, rIA, b, 4);
+          const a1 = mkTrace(eo, perpWidths(eo, delta, p.s), { layer: i, ph, kind: 'outer', coil });
+          const a2 = mkTrace(ei, perpWidths(ei, delta, p.s), { layer: i, ph, kind: 'inner', coil });
+          exts.push(a1, a2); traces.push(a1, a2);
+        });
+        const ao = arcPath(rOA, tc - phi, tc + phi), ai = arcPath(rIA, tc - phi, tc + phi);
+        traces.push(mkTrace(ao, ao.map(() => pOut - p.s), { layer: i, ph, kind: 'outer', coil }));
+        traces.push(mkTrace(ai, ai.map(() => pIn - p.s), { layer: i, ph, kind: 'inner', coil }));
+      }
+      const to = i + 3 < L ? i + 3 : (i - 3 >= 0 ? i - 3 : i);
+      vias.push({ r: (p.Ri + p.Ro) / 2, t: tc, from: i, to, coil, center: true, ph });
+    }
+  }
+  if (p.wmode === 'const') applyConst(legs.concat(exts));
+  let Rc = 0; traces.filter(t => t.coil === 0).forEach(t => { Rc += traceR(t, p); });
+  const Rv = viaRes(p, 3);
+  const nA = Math.ceil(L / 3) - (L % 3 === 0 ? 0 : 0);
+  let layersA = 0; for (let i = 0; i < L; i++) if (i % 3 === 0) layersA++;
+  const nCond = layersA * cpl * 2 * N;
+  const rep = { active: 0, outer: 0, inner: 0, via: Rv / (2 * N) };
+  traces.filter(t => t.coil === 0).forEach(t => { rep[t.kind] += traceR(t, p) / (2 * N); });
+  const wAct = minW(legs.concat(exts));
+  drc.push({ ok: L % 6 === 0, msg: `層數 ${L}（需 6 的倍數）` });
+  drc.push({ ok: hIn > 0 && hOut > 0, msg: `端部徑向空間 內 ${hIn.toFixed(2)} / 外 ${hOut.toFixed(2)} mm` });
+  drc.push({ ok: wAct >= p.wmin, msg: `有效邊與延伸段最窄 ${wAct.toFixed(3)} mm（下限 ${p.wmin}）` });
+  drc.push({ ok: pIn - p.s >= p.wmin, msg: `內圈弧寬 ${(pIn - p.s).toFixed(3)} mm，嵌套 ${N} 層` });
+  drc.push({ ok: pOut - p.s >= p.wmin, msg: `外圈弧寬 ${(pOut - p.s).toFixed(3)} mm，嵌套 ${N} 層` });
+  notes.push(`每層只放一相，${alt ? '隔極' : '每極'}一個線圈（每層 ${cpl} 個），每線圈 ${N} 匝；A 相佔 ${layersA} 層`);
+  const chain = traces.filter(t => t.coil === 0).map(tr => ({ tr })).concat([{ via: vias[0] }]);
+  return { name: '每極線圈（每相獨立層）', key: 'pole', traces, vias, rep, S, cnt: 1, drc, notes, layersPerSet: 0, chain,
+    direct: { R: layersA * cpl * (Rc + Rv), cond: nCond }, widths: { act: wAct, endI: pIn - p.s, endO: pOut - p.s } };
+}
+
+// ---------- 接線區：同相線圈串接、Y/Δ 端點、出線焊盤 ----------
+function coilEnds(p, key) {
+  const P = p.P, out = [[], [], []]; let side = 'both';
+  if (key === 'spiral') {
+    const Q = Math.max(3, Math.round(p.Qs)), N = Math.max(1, Math.round(p.Nt)), delta = TAU / (Q * 2 * N), f0 = Math.PI / Q - 0.5 * delta, st = starOfSlots(Q, P);
+    for (let c = 0; c < Q; c++) { const tc = c * TAU / Q; out[st[c].ph].push({ s: tc - f0, e: tc + f0 }); }
+  } else if (key === 'pole') {
+    const N = Math.max(1, Math.round(p.Nt)), alt = p.poleAlt === 1, cpl = alt ? P : 2 * P, Phi = (alt ? 2 : 1) * Math.PI / (2 * P), d = 2 * Phi / (2 * N), f0 = Phi - 0.5 * d;
+    for (let ph = 0; ph < 3; ph++) { const off = ph * (2 * Math.PI / 3) / P; for (let c = 0; c < cpl; c++) { const tc = c * (alt ? 2 : 1) * Math.PI / P + Math.PI / (2 * P) + off; out[ph].push({ s: tc - f0, e: tc + f0 }); } }
+  } else if (key === 'stair') {
+    const Dm = p.stSpan * Math.PI / 180 / P, sm = p.stStep * Math.PI / 180 / P, Nd = Math.max(1, Math.round(p.stN));
+    const diag = p.stMode === 'diag', Ntr = Math.max(1, Math.round(p.stTracks || 1));
+    for (let ph = 0; ph < 3; ph++) for (let pp = 0; pp < P; pp++) { const t0 = pp * TAU / P + ph * (2 * Math.PI / 3) / P; out[ph].push(diag ? { s: t0 + Dm, e: t0 + (Ntr - 1 + p.L - 1) * sm + Dm } : { s: t0 + Dm, e: t0 + (Nd - 1) * sm + Dm }); }
+  } else {
+    const delta = TAU / (6 * P * p.n);
+    for (let ph = 0; ph < 3; ph++) { const b = PHASE_OF_BELT.indexOf(ph), s = b * p.n * delta + delta / 2; out[ph].push({ s, e: s + (p.n - 1) * delta + delta * 0.5 }); }
+  }
+  const rT = key === 'stair' ? { inner: p.Ri, outer: p.Ro } : (key === 'rhombic' || key === 'logsp') ? { inner: p.Ri, outer: p.Ro } : { inner: p.Rb, outer: p.Re };
+  return { ends: out, side, rT };
+}
+function buildConn(p, g) {
+  const drc = [], conn = [], cvias = [], pads = [];
+  const outer = p.cnZone !== 'inner', W = p.cnW, gap = 0.3, padR = p.cnPad / 2;
+  const { ends, side, rT } = coilEnds(p, g.key);
+  const multi = ends[0].length > 1;
+  const linkTracks = multi ? 3 : 0, termTracks = p.cnMode === 'Y' ? 1 : 3, nT = linkTracks + termTracks;
+  const za = outer ? p.Re + gap : p.Rb - W, zb = outer ? p.Re + W : p.Rb - gap;
+  const pitch = (zb - za) / nT, wT = pitch - p.s;
+  const tr = k => outer ? za + (k + 0.5) * pitch : zb - (k + 0.5) * pitch;   // k=0 最靠近繞組
+  const Rw = outer ? rT.outer : rT.inner, rPad = outer ? zb + padR + p.s : za - padR - p.s;
+  const Lr = Math.min(p.L, Math.max(1, Math.round(p.cnRing))) - 1, Ls = Math.min(p.L, Math.max(1, Math.round(p.cnLead))) - 1;
+  const R = { A: 0 };
+  const add = (pts, w, layer, ph, net) => { const t = mkTrace(pts, pts.map(() => w), { layer, ph, kind: 'conn', net }); conn.push(t); return t; };
+  const arc = (r, a, b, ph, net) => { if (b < a) b += TAU; return add(arcPath(r, a, b), wT, Lr, ph, net); };
+  const stub = (t, r1, r2, ph, net) => add(linPath(r1, t, r2, t, 4), Math.max(Math.min(wT, 2), 0.05), Ls, ph, net);
+  const via = (r, t, ph) => { cvias.push({ r, t, from: Math.min(Lr, Ls), to: Math.max(Lr, Ls), ph: ph == null ? -1 : ph }); };
+  const RA = (t, ph) => { if (ph === 0) R.A += traceR(t, p); };
+  // 同相線圈串接
+  if (multi) for (let ph = 0; ph < 3; ph++) {
+    const list = ends[ph];
+    for (let j = 0; j + 1 < list.length; j++) {
+      const a = list[j].e, b = list[j + 1].s, r = tr(ph);
+      RA(arc(r, a, b, ph, 'link'), ph); RA(stub(a, Rw, r, ph, 'link'), ph); RA(stub(b, Rw, r, ph, 'link'), ph); via(r, a, ph); via(r, b, ph);
+    }
+  }
+  const S = ends.map(l => l[0].s), E = ends.map(l => l[l.length - 1].e);
+  if (p.cnMode === 'Y') {
+    const r = tr(linkTracks), order = [0, 1, 2].sort((x, y) => norm2(E[x]) - norm2(E[y]));
+    const a = E[order[0]], b = E[order[2]];
+    const tN = arc(r, a, b, -1, 'neutral');
+    const mid = E[order[1]];
+    // A 相：到星點（中間那一相的端點）的環段
+    const segA = Math.abs(norm2(E[0]) - norm2(mid)) * r;
+    R.A += rhoCu(p.T) * 1e3 * segA / (Math.max(wT, 1e-3) * p.t);
+    for (let ph = 0; ph < 3; ph++) { RA(stub(E[ph], Rw, r, ph, 'neutral'), ph); via(r, E[ph], ph); }
+    for (let ph = 0; ph < 3; ph++) { RA(stub(S[ph], Rw, rPad, ph, 'lead'), ph); pads.push({ r: rPad, t: S[ph], ph, label: 'ABC'[ph] }); }
+  } else {
+    for (let ph = 0; ph < 3; ph++) {
+      const nx = (ph + 1) % 3, r = tr(linkTracks + ph);
+      RA(arc(r, E[ph], S[nx], ph, 'delta'), ph); RA(stub(E[ph], Rw, r, ph, 'delta'), ph); RA(stub(S[nx], Rw, r, nx, 'delta'), ph); via(r, E[ph], ph); via(r, S[nx], nx);
+      RA(stub(S[nx], r, rPad, nx, 'lead'), nx); pads.push({ r: rPad, t: S[nx], ph: nx, label: ['AB', 'BC', 'CA'][ph] });
+    }
+  }
+  R.A += cvias.length / 3 * viaRes(p, Math.abs(Lr - Ls));
+  const sideOk = side === 'both' || (side === 'outer') === outer;
+  drc.push({ ok: Lr !== Ls, msg: `匯流環 L${Lr + 1}、引線 L${Ls + 1}（需不同層）` });
+  drc.push({ ok: wT >= p.wmin, msg: `接線區 ${nT} 條環軌，軌寬 ${wT.toFixed(3)} mm` });
+  drc.push({ ok: outer || za > 0.5, msg: outer ? `板外緣放大到 ${(rPad + padR).toFixed(1)} mm` : `接線區內緣 ${za.toFixed(2)} mm（需 > 0.5）` });
+  return { conn, cvias, pads, drc, RA: R.A, nT, wT, za, zb, rOuter: outer ? rPad + padR : p.Re, rInner: outer ? p.Rb : Math.max(0, rPad - padR) };
+}
+
+// ---------- 過孔整理：去除未使用、依製程決定實體跨層、檢查穿層碰撞 ----------
+function tagLayers(tag, g, L) {
+  if (typeof tag === 'number') return [tag];
+  const o = [];
+  for (let i = 0; i < L; i++) if (g.layersPerSet !== 2 || (tag === 'top') === (i % 2 === 0)) o.push(i);
+  return o;
+}
+function viaLogical(v, L) {
+  if (v.pair) { const o = []; for (let k = 0; k + 1 < L; k += 2) o.push([k, k + 1]); return o.length ? o : [[0, 0]]; }
+  return [[Math.min(v.from, v.to), Math.max(v.from, v.to)]];
+}
+function distToTrace(x, y, tr) {
+  let best = Infinity;
+  const P = tr.pts.map(q => cart(q.r, q.t));
+  for (let i = 1; i < P.length; i++) {
+    const [ax, ay] = P[i - 1], [bx, by] = P[i], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
+    const u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2));
+    const d = Math.hypot(x - ax - u * dx, y - ay - u * dy) - (tr.w[i] + tr.w[i - 1]) / 4;
+    if (d < best) best = d;
+  }
+  return best;
+}
+function postVias(p, g) {
+  const L = p.L, drc = [], tol = 2e-3;
+  // 1. 未使用的過孔：兩端層都要有走線端點落在孔上
+  const ends = [];
+  g.traces.concat(g.cn.conn).forEach(tr => { const a = tr.pts[0], b = tr.pts[tr.pts.length - 1]; [a, b].forEach(q => { const c = cart(q.r, q.t); ends.push({ x: c[0], y: c[1], ls: tagLayers(tr.layer, g, L) }); }); });
+  const hit = (x, y, l) => ends.some(e => Math.abs(e.x - x) < tol && Math.abs(e.y - y) < tol && e.ls.includes(l));
+  const seen = new Set(), before = g.vias.length + g.cn.cvias.length;
+  const keep = v => {
+    const c = cart(v.r, v.t), key = c[0].toFixed(3) + ',' + c[1].toFixed(3) + ':' + viaLogical(v, L).map(s => s.join('-')).join('|');
+    if (seen.has(key)) return false; seen.add(key);
+    if (v.center) return true;   // 螺旋內端引出孔（示意位置）
+    const s = viaLogical(v, L)[0];
+    return hit(c[0], c[1], s[0]) && hit(c[0], c[1], s[1]);
+  };
+  g.vias = g.vias.filter(keep); g.cn.cvias = g.cn.cvias.filter(keep);
+  const removed = before - g.vias.length - g.cn.cvias.length;
+  // 2. 實體跨層
+  const all = g.vias.concat(g.cn.cvias), through = p.viaTech === 'through';
+  all.forEach(v => { v.phys = through ? [[0, L - 1]] : viaLogical(v, L); });
+  const kinds = { through: 0, blind: 0, buried: 0 };
+  all.forEach(v => v.phys.forEach(([a, b]) => { if (a === b) return; const t = a === 0 && b === L - 1 ? 'through' : (a === 0 || b === L - 1) ? 'blind' : 'buried'; v.kind = t; kinds[t]++; }));
+  // 3. 通孔製程：穿過非連接層的銅箔
+  let hits = 0, merged = false;
+  if (through && L > 2) {
+    const pad = (p.drill + 2 * p.ring) / 2;
+    const layersOf = {}; g.traces.concat(g.cn.conn).forEach(tr => { tagLayers(tr.layer, g, L).forEach(l => { (layersOf[l] = layersOf[l] || []).push(tr); }); });
+    all.forEach(v => {
+      const c = cart(v.r, v.t), conn = new Set(); viaLogical(v, L).forEach(([a, b]) => { for (let l = a; l <= b; l++) conn.add(l); });
+      if (v.pair && L >= 4) merged = true;
+      for (let l = 0; l < L; l++) { if (conn.has(l)) continue; if ((layersOf[l] || []).some(tr => distToTrace(c[0], c[1], tr) < pad + p.s)) { hits++; break; } }
+    });
+  }
+  const viaCount = kinds.through + kinds.blind + kinds.buried;
+  if (through) {
+    drc.push({ ok: !merged, msg: merged ? '各層組的過孔位置重疊，通孔會把層組並聯（改用盲埋孔，或讓各組過孔錯開）' : '通孔不會連接到其他層組' });
+    drc.push({ ok: hits === 0, msg: hits ? `${hits} 個通孔穿過其他層的銅箔` : '通孔未穿過其他層銅箔' });
+    drc.push({ ok: p.tb / p.drill <= 10, msg: `通孔縱橫比 ${(p.tb / p.drill).toFixed(1)}（板厚 ÷ 孔徑，需 ≤ 10）` });
+  } else {
+    const h = p.tb / Math.max(1, L - 1), maxSpan = Math.max(1, ...all.map(v => Math.max(...v.phys.map(([a, b]) => b - a))));
+    if (kinds.blind + kinds.buried) {
+      if (p.viaTech === 'laser') drc.push({ ok: h / p.ld <= 1, msg: `雷射微盲孔縱橫比 ${(h / p.ld).toFixed(2)}（介電層厚 ${h.toFixed(3)} mm ÷ 孔徑，需 ≤ 1）` });
+      else drc.push({ ok: maxSpan * h / p.drill <= 8, msg: `壓合盲埋孔縱橫比 ${(maxSpan * h / p.drill).toFixed(1)}（孔深 ÷ 孔徑，需 ≤ 8）` });
+    }
+    if (kinds.through) drc.push({ ok: p.tb / p.drill <= 10, msg: `通孔縱橫比 ${(p.tb / p.drill).toFixed(1)}（需 ≤ 10）` });
+  }
+  const rec = 0.05 + 0.05 * Math.max(p.ozO, p.ozI);
+  drc.push({ ok: p.s >= rec - 1e-9 && p.wmin >= rec - 1e-9, msg: `銅厚 ${Math.max(p.ozO, p.ozI)} oz 建議最小線寬／線距 ≥ ${rec.toFixed(2)} mm` });
+  return { drc, kinds, removed, viaCount };
+}
+
+const BUILDERS = { spiral: buildSpiral, pole: buildPole, dist2: p => buildDist2(p, false), lap: p => buildDist2(p, true), rhombic: p => buildRhombic(p, false), logsp: p => buildRhombic(p, true), stair: buildStair };
+
+// ---------- 繞線圈數（每相串聯匝數）換算 ----------
+function resolveTurns(p, key) {
+  const q = Math.max(1, Math.round(p.q || p.n || 1)), a = p.a, T = Math.max(1, p.Nph || 1);
+  const r = Object.assign({}, p, { q });
+  let unit, k, knob;
+  if (key === 'spiral') {
+    const Q = Math.max(3, Math.round(p.Qs)), nA = starOfSlots(Q, p.P).filter(s => s.ph === 0).length || 1;
+    unit = p.L * nA / a; k = Math.max(1, Math.round(T / unit)); r.Nt = k; knob = `每線圈每層 ${k} 匝`;
+  } else if (key === 'pole') {
+    let lA = 0; for (let i = 0; i < p.L; i++) if (i % 3 === 0) lA++;
+    const cpl = p.poleAlt === 1 ? p.P : 2 * p.P;
+    unit = lA * cpl / a; k = Math.max(1, Math.round(T / unit)); r.Nt = k; knob = `每線圈每層 ${k} 匝`;
+  } else if (key === 'stair' && p.stMode === 'diag') {
+    unit = p.L * p.P / (2 * a); k = Math.max(1, Math.round(T / unit)); r.stTracks = k;
+    knob = `每線圈 ${k} 條階梯走線，各穿過 ${p.L} 層`;
+  } else if (key === 'stair') {
+    const Nd = Math.max(1, Math.round(p.stN));
+    unit = Nd * p.P / a; k = Math.max(1, Math.round(T / unit));
+    r.stN = Nd * k; r.stStep = p.stStep / k;                       // 每個菱形細分成 k 個，間格等分
+    knob = k > 1 ? `每線圈 ${Nd * k} 個菱形（間格 ${(p.stStep / k).toFixed(1)}°電）` : `每線圈 ${Nd} 個菱形`;
+  } else {
+    unit = p.L * p.P / a; k = Math.max(1, Math.round(T / unit));   // 分佈式：每個槽＝每層一條導體位置，槽數與匝數連動
+    r.n = k; r.q = k; knob = `${6 * p.P * k} 槽（每極每相每層 ${k} 條導體）`;
+  }
+  const Nph = unit * k, near = [k - 1, k, k + 1].filter(x => x >= 1).map(x => unit * x);
+  return { p: r, Nph, knob, unit, near };
+}
+
+function evaluate(p0, key) {
+  const rt = resolveTurns(p0, key), p = rt.p;
+  const g = BUILDERS[key](p);
+  const cn = buildConn(p, g); g.cn = cn; g.drc = g.drc.concat(cn.drc);
+  const pv = postVias(p, g); g.viaInfo = pv; g.drc = g.drc.concat(pv.drc);
+  const rc = g.rep.active + g.rep.outer + g.rep.inner + g.rep.via;
+  let Ns, Rph, kwks, Ke;
+  if (g.direct) {
+    Ns = g.direct.cond; Rph = g.direct.R / (p.a * p.a);
+    const Sabs = Math.hypot(g.S[0], g.S[1]);
+    kwks = Sabs / (Ns * (p.Ro * p.Ro - p.Ri * p.Ri) / 2);
+    Ke = p.Bpk * Sabs * 1e-6 / p.a;
+  } else {
+    Ns = p.L * 2 * p.P * p.n;
+    Rph = Ns * rc / (p.a * p.a);
+    const kEff = Math.hypot(g.S[0], g.S[1]) / g.cnt;           // mm²，每導體有效 ∫r dr
+    kwks = kEff / ((p.Ro * p.Ro - p.Ri * p.Ri) / 2);
+    Ke = (Ns / p.a) * p.Bpk * kEff * 1e-6;                     // V·s/rad（相電壓峰值）
+  }
+  const Rwind = Rph; Rph = Rwind + cn.RA;
+  const Kt = 1.5 * Ke;                                        // N·m/A（峰值電流）
+  const Km = Kt / Math.sqrt(1.5 * Rph);                       // N·m/√W
+  const Ipk = p.Tq / Kt, Pcu = 1.5 * Ipk * Ipk * Rph, Vdrop = Ipk * Rph;
+  const share = {}; ['active', 'outer', 'inner', 'via'].forEach(k => share[k] = g.rep[k] / rc);
+  const Y = p.cnMode === 'Y';
+  const RLL = Y ? 2 * Rph : 2 * Rph / 3, KeLL = Y ? Math.sqrt(3) * Ke : Ke;
+  return Object.assign(g, { Nph: rt.Nph, knob: rt.knob, near: rt.near, unit: rt.unit, Ntarget: p0.Nph, rc, Ns, Rph, Rwind, Rconn: cn.RA, RLL, KeLL, kwks, Ke, Kt, Km, Ipk, Pcu, Vdrop, share, pass: g.drc.every(d => d.ok) });
+}
+
+if (typeof module !== 'undefined') module.exports = { evaluate, BUILDERS, rhoCu, cart };
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const NUM = ['Ro','Ri','Re','Rb','Nph','skewDeg','L','s','wmin','drill','ring','viaRows','plating','tb','ozO','ozI','ef','ld','Bpk','T','a','Tq','stStep','stSpan','cnW','cnRing','cnLead','cnPad'];
+const SEL = ['poles','span','phf','trace','stMode','cnMode','cnZone','viaTech','viaFill'];
+const DEFAULTS = {}; NUM.concat(SEL).forEach(k => DEFAULTS[k] = $(k).value); DEFAULTS.poles = '8';
+const KCOL = {active:'#d98a3a', outer:'#7a8f86', inner:'#c2361b', via:'#3d4a44'};
+const KNAME = {active:'有效邊', outer:'外圈端部', inner:'內圈端部', via:'過孔'};
+const PHEX = ['#ff6b5a','#62d38f','#5aa8ff'];
+const KEYS = ['spiral','pole','dist2','lap','rhombic','logsp','stair'];
+const ST0 = {cutR:null, Qc:12, qd:3, stN:4, pa:0, topo:'dist2', wmode:'taper', layer:'top', layerS:'all', az:-35, el:28, explode:9, cutR:null, solo:null};
+const ST = Object.assign({}, ST0);
+const VZ = {}, XZ = {}, BASE = {};
+let last = null, results = null, params = null;
+
+function load(){ fillPoles(); try{ const s = JSON.parse(localStorage.getItem('pcbgen3') || 'null'); if(!s) return; NUM.concat(SEL).forEach(k => { if(s[k]!=null) $(k).value = s[k]; }); Object.assign(ST, s.ST || {}); ST.solo = null; }catch(e){} }
+function save(){ try{ const s = {ST}; NUM.concat(SEL).forEach(k => s[k] = $(k).value); localStorage.setItem('pcbgen3', JSON.stringify(s)); }catch(e){} }
+const FAM = k => ({spiral:'conc', pole:'pole', stair:'stair'})[k] || 'dist';
+function fillPoles(){ const s = $('poles'); if (s.options.length) return; for (let v = 2; v <= 40; v += 2) s.add(new Option(v + ' 極', v)); s.value = 8; }
+function fillSlots(){
+  const s = $('slots'), P = +$('poles').value / 2, f = FAM(ST.topo); let opts = [];
+  if (f === 'conc'){
+    for (let Q = 3; Q <= 6 * P; Q += 3){ const q = Q / (6 * P); if (q < 0.249 || q > 0.501) continue; const k = kwConc(Q, P); if (!k.ok) continue; opts.push([Q, `${Q} 槽（q=${frac(Q, 6*P)}，kw ${k.kw.toFixed(3)}）`]); }
+    if (!opts.length) opts.push([3*P, `${3*P} 槽`]);
+    const want = opts.find(o => o[0] === ST.Qc) ? ST.Qc : (opts.find(o => o[0] === 3*P) || opts[0])[0];
+    setOpts(s, opts, want); ST.Qc = +s.value;
+  } else if (f === 'dist'){
+    const L = Math.max(1, Math.round(+$('L').value)), a = Math.max(1, Math.round(+$('a').value));
+    const cur = Math.max(1, Math.round(+$('Nph').value * a / (L * P)));
+    for (let q = 1; q <= Math.max(8, cur + 2); q++) opts.push([q, `${6*P*q} 槽（q=${q}，kw ${kwDist(q).toFixed(3)}）`]);
+    setOpts(s, opts, cur); ST.qd = cur;
+  } else if (f === 'pole') setOpts(s, [[0, `${6*P} 槽（每層每極一線圈）`], [1, `${3*P} 槽（每層隔極一線圈）`]], ST.pa);
+  else if ($('stMode').value === 'diag'){
+    const L = Math.max(1, Math.round(+$('L').value)), a = Math.max(1, Math.round(+$('a').value)), cur = Math.max(1, Math.round(+$('Nph').value * a * 2 / (L * P)));
+    for (let k = 1; k <= Math.max(10, cur + 2); k++) opts.push([k, `每線圈 ${k} 條階梯走線（${k * L * P / (2 * a)} 匝）`]);
+    setOpts(s, opts, cur);
+  }
+  else { for (let nd = 1; nd <= 8; nd++) opts.push([nd, `${6*P*nd} 槽（每線圈 ${nd} 個菱形，q=${nd}）`]); setOpts(s, opts, Math.min(8, Math.max(1, ST.stN))); }
+  $('stStepLab').textContent = $('stMode').value === 'diag' ? '每層錯位角' : '間格角度';
+  s.disabled = false;
+  $('ldRow').classList.toggle('off', $('viaTech').value !== 'laser');
+}
+function setOpts(s, opts, v){ s.innerHTML = ''; opts.forEach(([val, t]) => s.add(new Option(t, val))); s.value = v; }
+function gcd(a, b){ return b ? gcd(b, a % b) : a; }
+function frac(a, b){ const g = gcd(a, b); return b / g === 1 ? String(a / g) : `${a/g}/${b/g}`; }
+function readP(){
+  const p = {}; NUM.forEach(k => p[k] = parseFloat($(k).value));
+  ['Nph','L','a','viaRows'].forEach(k => p[k] = Math.max(1, Math.round(p[k])));
+  p.stN = ST.stN; p.poleAlt = ST.pa;
+  p.P = Math.max(1, Math.round(+$('poles').value / 2)); p.Qs = ST.Qc; p.q = ST.qd; p.n = ST.qd; p.Nt = 1;
+  const tO = 0.035 * p.ozO, tI = 0.035 * p.ozI, nO = Math.min(2, p.L), nI = Math.max(0, p.L - 2);
+  p.t = p.L / (nO / tO + nI / tI);                     // 各層串聯：取調和平均厚度
+  p.viaTech = $('viaTech').value; p.viaFill = $('viaFill').value; p.stMode = $('stMode').value; p.cnMode = $('cnMode').value; p.cnZone = $('cnZone').value; p.wmode = ST.wmode;
+  return p;
+}
+const fmt = (v, d) => Number.isFinite(v) ? v.toFixed(d) : '–';
+const valid = p => p.tb > 0 && p.ozO > 0 && p.ozI > 0 && p.cnW > 0 && p.cnPad > 0 && p.Ro > p.Ri && p.Ri > 0 && p.Re >= p.Ro && p.Rb >= 0 && p.Rb < p.Ri && p.t > 0 && p.s >= 0 && p.stStep > 0 && p.stSpan > 0;
+const norm = t => ((t % TAU) + TAU) % TAU;
+const pairSpan = () => TAU / params.P;
+const inSector = t => $('span').value === 'full' || (norm(t) < pairSpan() + 0.25 || norm(t) > TAU - 0.25);
+const phOk = ph => $('phf').value === 'all' || +$('phf').value === ph;
+const trVisible = tr => phOk(tr.ph) && tr.pts.some(q => inSector(q.t));
+const tracing = () => $('trace').value === 'on';
+const isStair = () => last.layersPerSet === 0;
+const layerTag = i => last.layersPerSet === 2 ? (i % 2 === 0 ? 'top' : 'bot') : last.layersPerSet === 1 ? 'top' : i;
+const tagIndex = tag => tag === 'top' ? 0 : tag === 'bot' ? 1 : tag;
+function viaSpans(v){ return v.phys || [[Math.min(v.from || 0, v.to || 0), Math.max(v.from || 0, v.to || 0)]]; }
+const VCOL = {through: '#ffffff', blind: '#e7c27a', buried: '#d98a3a'};
+const VNAME = {through: '通孔', blind: '盲孔', buried: '埋孔'};
+function shownPhys(){ const g = last, L = params.L, o = new Set();
+  topLayers().forEach(t => tagLayersUI(t).forEach(l => o.add(l))); return o; }
+function tagLayersUI(t){ const L = params.L, o = []; if (typeof t === 'number') return [t]; for (let i = 0; i < L; i++) if (last.layersPerSet !== 2 || (t === 'top') === (i % 2 === 0)) o.push(i); return o; }
+const viaShown = v => (v.ph == null || v.ph < 0 || phOk(v.ph)) && inSector(v.t) && viaSpans(v).some(([a, b]) => { const sp = shownPhys(); for (let l = a; l <= b; l++) if (sp.has(l)) return true; return false; });
+const chainSet = () => new Set(tracing() && last.chain ? last.chain.filter(c => c.tr).map(c => c.tr) : []);
+
+function outline(tr){
+  const P = tr.pts.map(q => cart(q.r, q.t)), L = [], R = [];
+  for (let i = 0; i < P.length; i++){
+    const a = P[Math.max(0,i-1)], b = P[Math.min(P.length-1,i+1)];
+    let dx = b[0]-a[0], dy = b[1]-a[1]; const l = Math.hypot(dx,dy) || 1; dx/=l; dy/=l;
+    const h = Math.max(tr.w[i], 0.02) / 2;
+    L.push([P[i][0] - dy*h, P[i][1] + dx*h]); R.push([P[i][0] + dy*h, P[i][1] - dx*h]);
+  }
+  return L.concat(R.reverse());
+}
+const rOut = () => last.cn.rOuter, rIn = () => Math.min(params.Rb, last.cn.rInner);
+const NETC = {neutral: '#e9e9e9'};
+const connColor = tr => tr.net === 'neutral' ? NETC.neutral : PHEX[tr.ph];
+function sectorPts(r1, r2){
+  const full = $('span').value === 'full', t0 = full ? 0 : -0.06, t1 = full ? TAU : pairSpan() + 0.06, K = full ? 96 : 32, o = [];
+  for (let i = 0; i <= K; i++) o.push(cart(r2, t0 + (t1-t0)*i/K));
+  for (let i = K; i >= 0; i--) o.push(cart(r1, t0 + (t1-t0)*i/K));
+  return o;
+}
+
+/* ---------- 縮放與平移（viewBox 視圖） ---------- */
+const ZMIN = 0.2, ZMAX = 500, XMIN = 0.5, XMAX = 200;
+function zoomTag(id, s){ const e = $('zm_' + id); if (e) e.textContent = (s >= 10 ? Math.round(s * 100) : (s * 100).toFixed(0)) + '%'; }
+function applyVZ(id, vb){
+  BASE[id] = vb.slice();
+  const z = VZ[id]; zoomTag(id, z ? z.s : 1); if (!z) return vb;
+  return [z.cx - vb[2]/(2*z.s), z.cy - vb[3]/(2*z.s), vb[2]/z.s, vb[3]/z.s];
+}
+function svgPoint(svg, e){
+  const r = svg.getBoundingClientRect(), vb = (svg.getAttribute('viewBox') || '0 0 1 1').split(' ').map(Number);
+  const k = Math.min(r.width / vb[2], r.height / vb[3]) || 1, ox = (r.width - vb[2]*k)/2, oy = (r.height - vb[3]*k)/2;
+  return {x: vb[0] + (e.clientX - r.left - ox)/k, y: vb[1] + (e.clientY - r.top - oy)/k, k};
+}
+function bindVBZoom(id, redraw, rotate){
+  const svg = $(id); let drag = null;
+  svg.addEventListener('wheel', e => {
+    e.preventDefault(); const b = BASE[id]; if (!b) return;
+    const z = VZ[id] || {s:1, cx: b[0] + b[2]/2, cy: b[1] + b[3]/2};
+    const pt = svgPoint(svg, e), f = e.deltaY < 0 ? 1.18 : 1/1.18, ns = Math.min(ZMAX, Math.max(ZMIN, z.s * f));
+    const cx = pt.x + (z.cx - pt.x) * (z.s / ns), cy = pt.y + (z.cy - pt.y) * (z.s / ns);
+    VZ[id] = Math.abs(ns - 1) < 1e-9 && !VZ[id] ? null : {s: ns, cx, cy}; redraw();
+  }, {passive: false});
+  svg.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, az: ST.az, el: ST.el, pan: !rotate || e.shiftKey || e.button === 1, z: VZ[id] ? Object.assign({}, VZ[id]) : null}; try { svg.setPointerCapture(e.pointerId); } catch (err) {} });
+  svg.addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (drag.pan){ const b = BASE[id]; if (!b) return; const z0 = drag.z || {s:1, cx: b[0] + b[2]/2, cy: b[1] + b[3]/2}; const k = svgPoint(svg, e).k;
+      VZ[id] = {s: z0.s, cx: z0.cx - (e.clientX - drag.x)/k, cy: z0.cy - (e.clientY - drag.y)/k}; }
+    else { ST.az = drag.az + (e.clientX - drag.x) * 0.5; ST.el = Math.max(5, Math.min(90, drag.el + (e.clientY - drag.y) * 0.3)); }
+    redraw();
+  });
+  const end = () => { if (drag){ drag = null; save(); } };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  svg.addEventListener('dblclick', e => { e.preventDefault(); drag = null; VZ[id] = null; redraw(); });
+}
+/* ---------- 縮放與平移（像素圖：x 軸） ---------- */
+function xWin(id, lo, hi){ const z = XZ[id]; zoomTag(id, z ? z.s : 1); if (!z) return [lo, hi]; const w = (hi - lo)/z.s; let a = z.c - w/2; a = w <= hi - lo ? Math.max(lo, Math.min(hi - w, a)) : Math.max(hi - w, Math.min(lo, a)); return [a, a + w]; }
+function bindXZoom(id, lo, hi, padL, padR, redraw){
+  const svg = $(id); let drag = null;
+  const dom = () => { const r = lo(), h = hi(); return [r, h]; };
+  svg.addEventListener('wheel', e => {
+    e.preventDefault(); const [a0, b0] = dom(), [a, b] = xWin(id, a0, b0), r = svg.getBoundingClientRect();
+    const fx = (e.clientX - r.left - padL) / Math.max(1, r.width - padL - padR), xd = a + Math.max(0, Math.min(1, fx)) * (b - a);
+    const s0 = XZ[id] ? XZ[id].s : 1, ns = Math.min(XMAX, Math.max(XMIN, s0 * (e.deltaY < 0 ? 1.2 : 1/1.2)));
+    const nw = (b0 - a0)/ns, na = xd - Math.max(0, Math.min(1, fx)) * nw;
+    XZ[id] = Math.abs(ns - 1) < 1e-9 ? null : {s: ns, c: na + nw/2}; redraw();
+  }, {passive: false});
+  svg.addEventListener('pointerdown', e => { const [a0, b0] = dom(); drag = {x: e.clientX, win: xWin(id, a0, b0), s: XZ[id] ? XZ[id].s : 1}; try { svg.setPointerCapture(e.pointerId); } catch (err) {} });
+  svg.addEventListener('pointermove', e => { if (!drag || Math.abs(drag.s - 1) < 1e-9) return; const r = svg.getBoundingClientRect(), [a, b] = drag.win; const d = (e.clientX - drag.x) / Math.max(1, r.width - padL - padR) * (b - a); XZ[id] = {s: drag.s, c: (a + b)/2 - d}; redraw(); });
+  const end = () => { drag = null; }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  svg.addEventListener('dblclick', e => { e.preventDefault(); drag = null; XZ[id] = null; redraw(); });
+}
+
+/* ---------- 圖例 ---------- */
+function legend(id, items){
+  $('leg_' + id).innerHTML = items.filter(Boolean).map(([t, col, lab]) => {
+    if (t === 'num') return `<span><i class="num" style="color:${col}">1 2</i>${lab}</span>`;
+    const st = t === 'sq' || t === 'dot' ? `background:${col}` : `border-color:${col};color:${col}`;
+    return `<span><i class="${t}" style="${st}"></i>${lab}</span>`;
+  }).join('');
+}
+const phaseItems = () => [0,1,2].filter(phOk).map(k => ['sq', PHEX[k], 'ABC'[k] + ' 相']);
+const hasThrough = () => last.vias.some(v => !v.pair && Math.abs(v.to - v.from) > 1);
+
+/* ---------- 俯視 ---------- */
+function topLayers(){
+  const g = last;
+  if (g.layersPerSet === 2) return ST.layer === 'both' ? ['bot','top'] : [ST.layer];
+  if (g.layersPerSet === 1) return ['top'];
+  const L = params.L; if (ST.layerS !== 'all' && +ST.layerS < L) return [+ST.layerS];
+  const o = []; for (let i = L - 1; i >= 0; i--) o.push(i); return o;
+}
+function drawTop(){
+  const p = params, g = last, svg = $('top');
+  let vb;
+  if ($('span').value === 'pair'){
+    const pts = sectorPts(rIn(), rOut() + 1.5); const xs = pts.map(c => c[0]), ys = pts.map(c => -c[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    vb = [x0-1.5, y0-1.5, x1-x0+3, y1-y0+3];
+  } else { const R = rOut() + 3; vb = [-R, -R, 2*R, 2*R]; }
+  const fsBase = Math.max(vb[2], vb[3]) / 34;
+  vb = applyVZ('top', vb);
+  const fs = Math.max(vb[2], vb[3]) / 34;
+  const hl = chainSet(), layers = topLayers(), many = layers.length > 1;
+  let s = `<path d="${ringPath(p.Ri, p.Ro)}" fill="#ffffff" fill-opacity=".07" fill-rule="evenodd"/>`;
+  const cn = g.cn;
+  s += `<path d="${ringPath(Math.min(cn.za, cn.zb), Math.max(cn.za, cn.zb))}" fill="#ffffff" fill-opacity=".05" fill-rule="evenodd"/>`;
+  [p.Re, p.Ro, p.Ri, p.Rb].forEach(r => { s += `<circle r="${r}" fill="none" stroke="#7d8a97" stroke-width="${fs*0.06}" stroke-dasharray="${fs*0.4} ${fs*0.3}"/>`; });
+  [cn.rOuter, cn.rInner].forEach(r => { if (r > 0) s += `<circle r="${r}" fill="none" stroke="#aab4bf" stroke-width="${fs*0.08}"/>`; });
+  layers.forEach((l, li) => {
+    const op = !many ? .95 : (0.35 + 0.6 * (li + 1) / layers.length);
+    g.traces.filter(tr => tr.layer === l && trVisible(tr)).forEach(tr => {
+      const dim = hl.size && !hl.has(tr) ? .25 : 1;
+      s += `<polygon points="${pts2(outline(tr))}" fill="${PHEX[tr.ph]}" fill-opacity="${(op*dim).toFixed(2)}"/>`;
+    });
+  });
+  if (hl.size) g.chain.forEach(c => { if (c.tr && layers.includes(c.tr.layer)) s += `<polygon points="${pts2(outline(c.tr))}" fill="${PHEX[c.tr.ph]}" stroke="#ffffff" stroke-width="${fs*0.08}"/>`; });
+  cn.conn.filter(tr => (tr.ph < 0 || phOk(tr.ph)) && tr.pts.some(q => inSector(q.t))).forEach(tr => {
+    s += `<polygon points="${pts2(outline(tr))}" fill="${connColor(tr)}" fill-opacity="${tr.layer === cn.conn[0].layer && tr.pts[0].r === tr.pts[tr.pts.length-1].r ? .95 : .6}"/>`; });
+  const pad = (p.drill + 2*p.ring)/2, seen = new Set();
+  const usedKinds = new Set();
+  cn.cvias.concat(g.vias).forEach(v => { if (!viaShown(v)) return; const c = cart(v.r, v.t), key = c[0].toFixed(3)+','+c[1].toFixed(3); if (seen.has(key)) return; seen.add(key);
+    const kd = v.kind || 'blind', dr = kd === 'through' || p.viaTech !== 'laser' ? p.drill : p.ld, rr = dr / 2 + p.ring; usedKinds.add(kd);
+    s += `<circle cx="${c[0].toFixed(3)}" cy="${(-c[1]).toFixed(3)}" r="${rr}" fill="${VCOL[kd]}"/><circle cx="${c[0].toFixed(3)}" cy="${(-c[1]).toFixed(3)}" r="${dr/2}" fill="#14181d"/>`; });
+  cn.pads.forEach(pd => { if (!inSector(pd.t)) return; const c = cart(pd.r, pd.t); s += `<circle cx="${c[0].toFixed(3)}" cy="${(-c[1]).toFixed(3)}" r="${p.cnPad/2}" fill="#ffffff" stroke="${PHEX[pd.ph]}" stroke-width="${fs*0.1}"/><text x="${c[0].toFixed(2)}" y="${(-c[1]+fsBase*0.22).toFixed(2)}" text-anchor="middle" font-size="${fsBase*0.55}" font-weight="700" fill="#14181d">${pd.label}</text>`; });
+  if (hl.size) stepLabels().forEach((v, i) => { const c = cart(v.r, v.t); if (!inSector(v.t)) return; s += `<text x="${(c[0]+pad*1.3).toFixed(2)}" y="${(-c[1]-pad*1.3).toFixed(2)}" font-size="${fsBase*0.75}" font-weight="700" fill="#ffffff" stroke="#14181d" stroke-width="${fsBase*0.2}" style="paint-order:stroke">${i+1}</text>`; });
+  (g.crossings || []).forEach(x => { if (!layers.includes(x.layer)) return; s += `<circle cx="${x.x.toFixed(3)}" cy="${(-x.y).toFixed(3)}" r="${fsBase*0.45}" fill="none" stroke="#ff2d2d" stroke-width="${fsBase*0.12}"/>`; });
+  s += `<circle r="${ST.cutR}" fill="none" stroke="#ff5a1f" stroke-width="${fs*0.1}" stroke-dasharray="${fs*0.6} ${fs*0.3}"/>`;
+  const ta = $('span').value === 'full' ? -Math.PI/4 : pairSpan()/2 + 0.02;
+  [[p.Re,'板外緣 '+p.Re],[p.Ro,'Ro '+p.Ro],[p.Ri,'Ri '+p.Ri],[p.Rb,'內緣 '+p.Rb]].forEach(([r,lab]) => {
+    const c = cart(r, ta); s += `<text x="${(c[0]+fs*0.3).toFixed(2)}" y="${(-c[1]-fs*0.25).toFixed(2)}" font-size="${fs*0.62}" fill="#c3ccd5" style="paint-order:stroke" stroke="#14181d" stroke-width="${fs*0.18}">${lab}</text>`; });
+  if (hl.size) s += endMarks(q => [q.x, -q.y], fs, false);
+  s += '<g id="topAnim"></g>'; SEQ.topFs = fs;
+  svg.setAttribute('viewBox', vb.map(v => v.toFixed(3)).join(' ')); svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  svg.innerHTML = s;
+  legend('top', [...phaseItems(), p.cnMode === 'Y' && ['sq', NETC.neutral, '中性點環'], ['dot', '#ffffff', '出線焊盤'], ['sq', 'rgba(255,255,255,.12)', '接線區'], hl.size && ['box', '#ffffff', '追蹤的導體'], hl.size && ['num', '#ffffff', '換層順序'], hl.size && ['dot', '#2fbf71', '起繞點'], hl.size && ['sq', '#e5484d', '結束點'], ...['through','blind','buried'].filter(k => usedKinds.has(k)).map(k => ['dot', VCOL[k], VNAME[k]]), (g.crossings||[]).some(x => layers.includes(x.layer)) && ['ring', '#ff2d2d', '同層交叉'], ['dash', '#ff5a1f', '剖切半徑'], ['sq', 'rgba(255,255,255,.18)', '有效區（Ri–Ro）']]);
+}
+const pts2 = o => o.map(c => c[0].toFixed(3)+','+(-c[1]).toFixed(3)).join(' ');
+function ringPath(r1, r2){ return `M ${r2} 0 A ${r2} ${r2} 0 1 0 ${-r2} 0 A ${r2} ${r2} 0 1 0 ${r2} 0 Z M ${r1} 0 A ${r1} ${r1} 0 1 1 ${-r1} 0 A ${r1} ${r1} 0 1 1 ${r1} 0 Z`; }
+function stepLabels(){ return last.chain.filter(c => c.via).map(c => c.via); }
+
+
+/* ---------- 起繞／結束與走線順序 ---------- */
+const layerIdx = l => l === 'top' ? 0 : l === 'bot' ? 1 : +l;
+function chainPath(){
+  const g = last; if (!g || !g.chain) return [];
+  const trs = g.chain.filter(c => c.tr).map(c => c.tr); if (!trs.length) return [];
+  const P = tr => tr.pts.map(q => { const c = cart(q.r, q.t); return {x: c[0], y: c[1], li: layerIdx(tr.layer)}; });
+  const d2 = (a, b) => (a.x-b.x)**2 + (a.y-b.y)**2;
+  let segs = trs.map(P);
+  if (segs.length > 1){ const s0 = segs[0], s1 = segs[1], e1 = [s1[0], s1[s1.length-1]];
+    const dEnd = Math.min(...e1.map(q => d2(s0[s0.length-1], q))), dSt = Math.min(...e1.map(q => d2(s0[0], q)));
+    if (dSt < dEnd) segs[0] = s0.slice().reverse(); }
+  const out = segs[0].slice();
+  for (let k = 1; k < segs.length; k++){
+    let s = segs[k]; const e = out[out.length-1];
+    if (d2(e, s[s.length-1]) < d2(e, s[0])) s = s.slice().reverse();
+    if (s[0].li !== e.li) out.push({x: e.x, y: e.y, li: s[0].li, via: true});
+    out.push(...s);
+  }
+  return out;
+}
+const SEQ = {on: false, t0: 0, raf: 0, path: null, cum: null, isoMap: null};
+function seqPrep(){
+  const pts = chainPath(), cum = [0];
+  for (let i = 1; i < pts.length; i++){ const a = pts[i-1], b = pts[i]; cum.push(cum[i-1] + Math.hypot(b.x-a.x, b.y-a.y) + (a.li !== b.li ? 1.5 : 0)); }
+  SEQ.path = pts; SEQ.cum = cum;
+}
+function seqAt(u){ // 回傳到進度 u 為止的點、頭部位置
+  const P = SEQ.path, C = SEQ.cum, Ltot = C[C.length-1] || 1, L = u * Ltot; let i = 1;
+  while (i < C.length && C[i] < L) i++;
+  if (i >= C.length) return {pts: P.slice(), head: P[P.length-1]};
+  const a = P[i-1], b = P[i], f = (L - C[i-1]) / Math.max(1e-9, C[i] - C[i-1]);
+  const head = {x: a.x + (b.x-a.x)*f, y: a.y + (b.y-a.y)*f, li: f < 0.5 ? a.li : b.li, z: a.li + (b.li - a.li)*f};
+  return {pts: P.slice(0, i).concat([head]), head};
+}
+function endMarks(map, fs, isIso){
+  const P = chainPath(); if (P.length < 2) return '';
+  const S = map(P[0]), E = map(P[P.length-1]), r = fs*0.75;
+  const tag = (q, txt, col, sq) => (sq ? `<rect x="${(q[0]-r).toFixed(3)}" y="${(q[1]-r).toFixed(3)}" width="${2*r}" height="${2*r}" fill="${col}" stroke="#fff" stroke-width="${fs*0.08}"/>`
+      : `<circle cx="${q[0].toFixed(3)}" cy="${q[1].toFixed(3)}" r="${r}" fill="${col}" stroke="#fff" stroke-width="${fs*0.08}"/>`)
+    + `<text x="${(q[0]+r*1.6).toFixed(3)}" y="${(q[1]+r*0.45).toFixed(3)}" font-size="${fs*1.05}" font-weight="700" fill="#fff" stroke="#14181d" stroke-width="${fs*0.22}" style="paint-order:stroke">${txt}</text>`;
+  return tag(S, '起繞 L' + (P[0].li+1), '#2fbf71', false) + tag(E, '結束 L' + (P[P.length-1].li+1), '#e5484d', true);
+}
+function seqDraw(){
+  if (!SEQ.on) return;
+  if (SEQ.src !== last){ SEQ.src = last; seqPrep(); }
+  if (!SEQ.path || SEQ.path.length < 2){ SEQ.raf = requestAnimationFrame(seqDraw); return; }
+  const n = SEQ.path.length, dur = Math.min(16000, 3500 + SEQ.path.filter(q => q.via).length * 450), hold = 1200;
+  const t = (performance.now() - SEQ.t0) % (dur + hold), u = Math.min(1, t / dur), {pts, head} = seqAt(u);
+  const gT = document.getElementById('topAnim');
+  if (gT && SEQ.topFs){ const fs = SEQ.topFs, M = q => [q.x, -q.y];
+    const d = pts.map((q, i) => (i ? 'L' : 'M') + M(q)[0].toFixed(3) + ' ' + M(q)[1].toFixed(3)).join('');
+    const full = SEQ.path.map((q, i) => (i ? 'L' : 'M') + q.x.toFixed(3) + ' ' + (-q.y).toFixed(3)).join('');
+    const vias = pts.filter(q => q.via).map(q => `<circle cx="${q.x.toFixed(3)}" cy="${(-q.y).toFixed(3)}" r="${fs*0.32}" fill="none" stroke="#ffd166" stroke-width="${fs*0.1}"/>`).join('');
+    gT.innerHTML = `<path d="${full}" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="${fs*0.08}" stroke-dasharray="${fs*0.3} ${fs*0.3}"/>`
+      + `<path d="${d}" fill="none" stroke="#ff8a3d" stroke-width="${fs*0.5}" stroke-opacity=".35" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff3e6" stroke-width="${fs*0.16}" stroke-linejoin="round"/>` + vias
+      + `<circle cx="${head.x.toFixed(3)}" cy="${(-head.y).toFixed(3)}" r="${fs*0.6}" fill="#ff8a3d" stroke="#fff" stroke-width="${fs*0.1}"/>`
+      + `<text x="${(head.x + fs*0.7).toFixed(3)}" y="${(-head.y - fs*0.6).toFixed(3)}" font-size="${fs*1.0}" font-weight="700" fill="#fff" stroke="#14181d" stroke-width="${fs*0.22}" style="paint-order:stroke">L${Math.round(head.li)+1}・${Math.round(u*100)}%</text>`; }
+  const gI = document.getElementById('isoAnim');
+  if (gI && SEQ.isoMap){ const {zOf, fs} = SEQ.isoMap, M = q => proj(q.x, q.y, zOf(q.z != null ? q.z : q.li));
+    const d = pts.map((q, i) => { const c = M(q); return (i ? 'L' : 'M') + c[0].toFixed(2) + ' ' + c[1].toFixed(2); }).join(''), hc = M(head);
+    gI.innerHTML = `<path d="${d}" fill="none" stroke="#ff8a3d" stroke-width="${fs*0.5}" stroke-opacity=".35" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff3e6" stroke-width="${fs*0.16}" stroke-linejoin="round"/>`
+      + `<circle cx="${hc[0].toFixed(2)}" cy="${hc[1].toFixed(2)}" r="${fs*0.6}" fill="#ff8a3d" stroke="#fff" stroke-width="${fs*0.1}"/>`
+      + `<text x="${(hc[0] + fs*0.7).toFixed(2)}" y="${(hc[1] - fs*0.6).toFixed(2)}" font-size="${fs*1.0}" font-weight="700" fill="#fff" stroke="#14181d" stroke-width="${fs*0.22}" style="paint-order:stroke">L${Math.round(head.li)+1}</text>`; }
+  SEQ.raf = requestAnimationFrame(seqDraw);
+}
+function seqToggle(on){
+  SEQ.on = on == null ? !SEQ.on : on; cancelAnimationFrame(SEQ.raf);
+  const b = $('seqBtn'); b.setAttribute('aria-pressed', SEQ.on); b.textContent = SEQ.on ? '■ 停止' : '▶ 走線順序';
+  if (SEQ.on){ if ($('trace').value !== 'on'){ $('trace').value = 'on'; run(); } seqPrep(); SEQ.t0 = performance.now(); SEQ.raf = requestAnimationFrame(seqDraw); }
+  else { ['topAnim','isoAnim'].forEach(id => { const g = document.getElementById(id); if (g) g.innerHTML = ''; }); }
+}
+
+/* ---------- 3D 層疊 ---------- */
+function proj(x, y, z){
+  const a = ST.az*Math.PI/180, e = ST.el*Math.PI/180;
+  const xr = x*Math.cos(a) - y*Math.sin(a), yr = x*Math.sin(a) + y*Math.cos(a);
+  return [xr, -(yr*Math.sin(e) + z*Math.cos(e))];
+}
+function drawIso(){
+  const p = params, g = last, svg = $('iso'), L = p.L, ex = ST.explode, hl = chainSet();
+  const zOf = i => (L - 1 - i) * ex;
+  let xs = [], ys = [], parts = [], top = []; const isoKinds = new Set();
+  const P2 = (x, y, z) => { const q = proj(x, y, z); xs.push(q[0]); ys.push(q[1]); return q; };
+  const poly = (pts, z, attrs, dest) => { (dest || parts).push(`<polygon points="${pts.map(c => { const q = P2(c[0], c[1], z); return q[0].toFixed(2)+','+q[1].toFixed(2); }).join(' ')}" ${attrs}/>`); };
+  const plane = sectorPts(rIn(), rOut()), pad = (p.drill + 2*p.ring)/2, cn = g.cn;
+  const chainLayerOK = (tr, i) => g.layersPerSet === 2 ? i <= 1 : true;
+  for (let i = L - 1; i >= 0; i--){
+    const z = zOf(i), tag = layerTag(i);
+    poly(plane, z, `fill="#ffffff" fill-opacity=".05" stroke="#7d8a97" stroke-opacity=".5" stroke-width=".12"`);
+    const op = (0.55 + 0.45 * (L - 1 - i) / Math.max(1, L - 1));
+    g.traces.filter(tr => tr.layer === tag && trVisible(tr)).forEach(tr => {
+      const on = hl.has(tr) && chainLayerOK(tr, i);
+      poly(outline(tr), z, on ? `fill="${PHEX[tr.ph]}" stroke="#ffffff" stroke-width=".35"` : `fill="${PHEX[tr.ph]}" fill-opacity="${(hl.size ? .16 : op).toFixed(2)}"`);
+    });
+    cn.conn.filter(tr => tr.layer === i && (tr.ph < 0 || phOk(tr.ph)) && tr.pts.some(q => inSector(q.t))).forEach(tr => poly(outline(tr), z, `fill="${connColor(tr)}" fill-opacity="${hl.size ? .3 : .9}"`));
+    if (i === 0) cn.pads.forEach(pd => { if (!inSector(pd.t)) return; const cc = cart(pd.r, pd.t), A = P2(cc[0], cc[1], zOf(L-1)), B = P2(cc[0], cc[1], zOf(0)); top.push(`<line x1="${A[0].toFixed(2)}" y1="${A[1].toFixed(2)}" x2="${B[0].toFixed(2)}" y2="${B[1].toFixed(2)}" stroke="#ffffff" stroke-width="${(p.cnPad*0.8).toFixed(2)}" stroke-linecap="round" opacity=".9"/>`); });
+    (g.crossings || []).filter(x => x.layer === i).forEach(x => { const q = P2(x.x, x.y, z); parts.push(`<circle cx="${q[0].toFixed(2)}" cy="${q[1].toFixed(2)}" r="1.1" fill="none" stroke="#ff2d2d" stroke-width=".35"/>`); });
+    const lc = P2(...cart(rOut() + 7, $('span').value === 'full' ? 0 : -0.12), z); xs.push(lc[0] + 10);
+    parts.push(`<text x="${lc[0].toFixed(2)}" y="${lc[1].toFixed(2)}" font-size="__FS__" fill="#c3ccd5">L${i+1}${g.layersPerSet===2?(tag==='top'?' 上':' 下'):''}</text>`);
+    // 從這層往上的過孔（畫在這層之後、上一層之前）
+    g.vias.concat(cn.cvias).forEach(v => { if (!inSector(v.t) || !(v.ph == null || v.ph < 0 || phOk(v.ph))) return; viaSpans(v).forEach(([a, b]) => { if (b !== i || a === b) return; isoKinds.add(v.kind || 'blind');
+      const c = cart(v.r, v.t), A = P2(c[0], c[1], zOf(b)), B = P2(c[0], c[1], zOf(a));
+      parts.push(`<line x1="${A[0].toFixed(2)}" y1="${A[1].toFixed(2)}" x2="${B[0].toFixed(2)}" y2="${B[1].toFixed(2)}" stroke="${VCOL[v.kind || 'blind']}" stroke-width="${(pad*1.1).toFixed(2)}" stroke-linecap="round" opacity="${hl.size ? .35 : .9}"/>`); }); });
+  }
+  if (hl.size){ // 追蹤路徑上的過孔與順序
+    stepLabels().forEach((v, k) => { if (!inSector(v.t)) return; const [a, b] = g.layersPerSet === 2 ? [0, 1] : viaSpans(v)[0]; const c = cart(v.r, v.t), A = P2(c[0], c[1], zOf(b)), B = P2(c[0], c[1], zOf(a));
+      top.push(`<line x1="${A[0].toFixed(2)}" y1="${A[1].toFixed(2)}" x2="${B[0].toFixed(2)}" y2="${B[1].toFixed(2)}" stroke="#ffffff" stroke-width="${(pad*1.6).toFixed(2)}" stroke-linecap="round"/>`);
+      top.push(`<text x="${(B[0]+1).toFixed(2)}" y="${(B[1]-1).toFixed(2)}" font-size="__FS2__" font-weight="700" fill="#ffffff" stroke="#14181d" stroke-width=".5" style="paint-order:stroke">${k+1}</text>`); });
+  }
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), m = 2;
+  let vb = [x0-m, y0-m, x1-x0+2*m, y1-y0+2*m];
+  const fs = Math.max(vb[2], vb[3]) / 40;
+  vb = applyVZ('iso', vb);
+  const z = VZ.iso ? VZ.iso.s : 1;
+  svg.setAttribute('viewBox', vb.map(v => v.toFixed(2)).join(' ')); svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  const fsI = fs / Math.sqrt(z); SEQ.isoMap = {zOf, fs: fsI * 1.5};
+  if (hl.size) top.push(endMarks(q => proj(q.x, q.y, zOf(q.li)), fsI * 1.5, true));
+  top.push('<g id="isoAnim"></g>');
+  svg.innerHTML = parts.concat(top).join('').replace(/__FS__/g, (fs/Math.sqrt(z)).toFixed(2)).replace(/__FS2__/g, (fs*1.1/Math.sqrt(z)).toFixed(2));
+  legend('iso', [...phaseItems(), p.cnMode === 'Y' && ['sq', NETC.neutral, '中性點環'], ['sq', '#ffffff', '出線焊盤（貫穿）'], hl.size && ['box', '#ffffff', '追蹤的導體'], hl.size && ['num', '#ffffff', '換層順序（白柱）'], hl.size && ['dot', '#2fbf71', '起繞點'], hl.size && ['sq', '#e5484d', '結束點'], ...['through','blind','buried'].filter(k => isoKinds.has(k)).map(k => ['sq', VCOL[k], VNAME[k]]), (g.crossings||[]).length && ['ring', '#ff2d2d', '同層交叉']]);
+}
+
+/* ---------- 圓周剖面 ---------- */
+function sectionRects(){
+  const p = params, g = last, rc = ST.cutR, out = [];
+  const t0 = 0, tSpan = $('span').value === 'full' ? TAU : pairSpan();
+  for (let i = 0; i < p.L; i++){
+    const tag = layerTag(i);
+    g.traces.filter(tr => tr.layer === tag).concat(g.cn.conn.filter(tr => tr.layer === i)).forEach(tr => {
+      const P = tr.pts, isArc = P.every(q => Math.abs(q.r - P[0].r) < 1e-9);
+      if (isArc){
+        if (Math.abs(P[0].r - rc) <= tr.w[0] / 2){
+          const a = norm(Math.min(P[0].t, P[P.length-1].t)), b = a + Math.abs(P[P.length-1].t - P[0].t);
+          [0, -TAU].forEach(sh => { const aa = Math.max(a + sh, t0), bb = Math.min(b + sh, t0 + tSpan); if (bb > aa) out.push({i, x0: rc*(aa-t0), x1: rc*(bb-t0), ph: tr.ph, tr, col: tr.kind === 'conn' ? connColor(tr) : null}); });
+        }
+        return;
+      }
+      for (let k = 1; k < P.length; k++){
+        const a = P[k-1], b = P[k];
+        if ((a.r - rc) * (b.r - rc) > 0 || a.r === b.r) continue;
+        if (k < P.length - 1 && b.r === rc) continue;
+        const u = (rc - a.r) / (b.r - a.r), t = a.t + u*(b.t - a.t), w = tr.w[k-1] + u*(tr.w[k] - tr.w[k-1]);
+        const dr = b.r - a.r, dc = rc*(b.t - a.t), sn = Math.abs(dr) / (Math.hypot(dr, dc) || 1);
+        const chord = Math.max(w, 0) / Math.max(sn, 1e-3), tn = norm(t);
+        if (tn - t0 <= tSpan + 1e-9){ const xc = rc*(tn - t0); out.push({i, x0: xc - chord/2, x1: xc + chord/2, ph: tr.ph, tr, col: tr.kind === 'conn' ? connColor(tr) : null}); }
+      }
+    });
+  }
+  return {rects: out, span: rc * tSpan};
+}
+function cssv(n, f, el){ return getComputedStyle(el || document.body).getPropertyValue(n).trim() || f; }
+function drawSec(){
+  const svg = $('sec'), W = svg.clientWidth || 600, H = svg.clientHeight || 300, p = params;
+  const {rects, span} = sectionRects(), hl = chainSet();
+  const padL = 46, padR = 14, top = 44, rowH = Math.min(30, Math.max(12, (H - top - 56) / (p.L * 1.6))), gapH = rowH * 0.6;
+  const [a, b] = xWin('sec', 0, span);
+  const X = x => padL + (x - a) / (b - a) * (W - padL - padR);
+  const ink = cssv('--cvink','#c3ccd5'), mute = cssv('--cvmute','#7d8a97'), bad = '#ff7a5c';
+  let s = `<defs><clipPath id="secClip"><rect x="${padL}" y="0" width="${W - padL - padR}" height="${H}"/></clipPath></defs><g clip-path="url(#secClip)">`, lab = '', minGap = Infinity, viol = 0;
+  for (let i = 0; i < p.L; i++){
+    const y = top + i*(rowH + gapH);
+    s += `<rect x="${padL}" y="${y + rowH}" width="${W - padL - padR}" height="${gapH}" fill="#8a7a52" opacity=".45"/>`;
+    lab += `<text x="${padL - 8}" y="${y + rowH*0.7}" text-anchor="end" font-size="12" fill="${mute}">L${i+1}</text>`;
+    const all = rects.filter(r => r.i === i).sort((u, v) => u.x0 - v.x0);
+    for (let k = 1; k < all.length; k++){ const gp = all[k].x0 - all[k-1].x1; if (gp < minGap) minGap = gp; if (gp < p.s - 1e-6){ viol++; s += `<rect x="${X(all[k-1].x1) - 1}" y="${y - 3}" width="${Math.max(2, X(all[k].x0) - X(all[k-1].x1) + 2)}" height="${rowH + 6}" fill="none" stroke="${bad}" stroke-width="1.5"/>`; } }
+    all.filter(r => r.ph < 0 || phOk(r.ph)).forEach(r => { const on = hl.has(r.tr) && (last.layersPerSet !== 2 || i <= 1);
+      s += `<rect x="${X(r.x0).toFixed(2)}" y="${y}" width="${Math.max(0.8, X(r.x1) - X(r.x0)).toFixed(2)}" height="${rowH}" fill="${r.col || PHEX[r.ph]}" ${on ? `stroke="${ink}" stroke-width="2"` : (hl.size ? 'fill-opacity=".45"' : '')}/>`; });
+  }
+  s += '</g>' + lab;
+  const yAx = top + p.L*(rowH + gapH) + 6, rng = b - a;
+  s += `<line x1="${padL}" x2="${W - padR}" y1="${yAx}" y2="${yAx}" stroke="${mute}"/>`;
+  const step = [0.1,0.2,0.5,1,2,5,10,20,50].find(v => rng / v <= Math.max(3, (W - 80) / 70)) || 100;
+  for (let v = Math.ceil(a/step)*step; v <= b + 1e-9; v += step){ const x = X(v); s += `<line x1="${x}" x2="${x}" y1="${yAx}" y2="${yAx+4}" stroke="${mute}"/><text x="${x}" y="${yAx+17}" text-anchor="middle" font-size="12" fill="${mute}">${+v.toFixed(2)}</text>`; }
+  s += `<text x="${W - padR}" y="${yAx+32}" text-anchor="end" font-size="12" fill="${mute}">mm</text>`;
+  const rc = ST.cutR, cz = last.cn, inZone = rc >= Math.min(cz.za, cz.zb) && rc <= Math.max(cz.za, cz.zb);
+  const region = inZone ? '接線區' : rc > p.Ro ? '外圈端部區' : rc < p.Ri ? '內圈端部區' : '有效區';
+  s += `<text x="${padL}" y="20" font-size="13" font-weight="600" fill="${ink}">r = ${rc.toFixed(1)} mm・${region}</text>`;
+  s += `<text x="${padL}" y="36" font-size="12.5" fill="${viol ? bad : mute}">${Number.isFinite(minGap) ? `最小線距 ${minGap.toFixed(3)} mm（需 ≥ ${p.s}）${viol ? `，${viol} 處不足` : ''}` : '此半徑無導體'}</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
+  legend('sec', [...phaseItems(), ['sq', 'rgba(138,122,82,.8)', '介電層'], hl.size && ['box', ink, '追蹤的導體'], viol && ['box', bad, '線距不足']]);
+}
+
+/* ---------- 線寬分佈 ---------- */
+function repTraces(){ const g = last; const c = g.traces.filter(t => t.coil === 0); return c.length ? c : g.traces.filter(t => t.m === 0 && t.layer === 'top'); }
+function drawWid(){
+  const svg = $('wid'), W = svg.clientWidth || 600, H = svg.clientHeight || 300, p = params, trs = repTraces();
+  const ink = cssv('--cvink','#c3ccd5'), mute = cssv('--cvmute','#7d8a97'), line = cssv('--cvline','#2c343d'), bad = '#ff7a5c';
+  let wMax = p.wmin * 2; trs.forEach(t => t.w.forEach(v => { if (v > wMax) wMax = v; })); wMax *= 1.12;
+  const Lp = 48, R = 16, T = 30, B = 40, [a, b] = xWin('wid', p.Rb, p.Re);
+  const X = r => Lp + (r - a) / (b - a) * (W - Lp - R), Y = w => T + (1 - Math.max(w, 0) / wMax) * (H - T - B);
+  let s = `<defs><clipPath id="widClip"><rect x="${Lp}" y="0" width="${W - Lp - R}" height="${H}"/></clipPath></defs>`;
+  [0, wMax/3, 2*wMax/3, wMax].map(v => +v.toFixed(2)).forEach(v => { s += `<line x1="${Lp}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${line}"/><text x="${Lp-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="${mute}">${v}</text>`; });
+  s += `<g clip-path="url(#widClip)"><rect x="${X(p.Ri)}" y="${T}" width="${X(p.Ro) - X(p.Ri)}" height="${H - T - B}" fill="${line}" opacity=".5"/>`;
+  s += `<line x1="${Lp}" x2="${W-R}" y1="${Y(p.wmin)}" y2="${Y(p.wmin)}" stroke="${bad}" stroke-dasharray="5 4"/>`;
+  const done = {};
+  trs.forEach(tr => {
+    const col = KCOL[tr.kind], isArc = tr.pts.every(q => Math.abs(q.r - tr.pts[0].r) < 1e-9);
+    s += isArc ? `<circle cx="${X(tr.pts[0].r)}" cy="${Y(tr.w[0])}" r="4" fill="${col}"/>` : `<polyline points="${tr.pts.map((q,i) => X(q.r).toFixed(1)+','+Y(tr.w[i]).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
+    done[tr.kind] = 1;
+  });
+  s += `<line x1="${X(ST.cutR)}" x2="${X(ST.cutR)}" y1="${T}" y2="${H-B}" stroke="#ff5a1f" stroke-dasharray="4 3"/></g>`;
+  s += `<text x="${W-R}" y="${Y(p.wmin)-5}" text-anchor="end" font-size="12" fill="${bad}">最小線寬 ${p.wmin}</text>`;
+  [[p.Rb,'內緣'],[p.Ri,'Ri'],[p.Ro,'Ro'],[p.Re,'外緣']].forEach(([r,lb]) => { if (r >= a - 1e-9 && r <= b + 1e-9) s += `<text x="${X(r)}" y="${H-B+17}" text-anchor="${X(r) > W - R - 30 ? 'end' : X(r) < Lp + 30 ? 'start' : 'middle'}" font-size="12" fill="${mute}">${lb} ${r}</text>`; });
+  s += `<text x="${Lp}" y="18" font-size="12.5" fill="${mute}">線寬 (mm)</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" fill="${mute}">半徑 (mm)</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
+  const arcs = trs.some(tr => tr.pts.every(q => Math.abs(q.r - tr.pts[0].r) < 1e-9));
+  legend('wid', [...Object.keys(done).map(k => ['sq', KCOL[k], KNAME[k]]), arcs && ['dot', '#7a8f86', '同心弧（點）'], ['sq', line, '有效區（Ri–Ro）'], ['dash', bad, '最小線寬'], ['dash', '#ff5a1f', '剖切半徑']]);
+}
+
+/* ---------- 讀數與比較 ---------- */
+function bar(share){ return ['active','outer','inner','via'].map(k => `<i style="width:${(share[k]*100).toFixed(2)}%;background:${KCOL[k]}" title="${KNAME[k]} ${(share[k]*100).toFixed(1)}%"></i>`).join(''); }
+let PREV = null, CUR = null;   // PREV：開始編輯時的基準；CUR：目前顯示的值
+function snapBase(){ PREV = CUR; }
+function delta(key, v, better){ // better: +1 越大越好，-1 越小越好，0 中性
+  if (!PREV || PREV[key] == null || !Number.isFinite(v) || !Number.isFinite(PREV[key]) || PREV[key] === 0) return ['', false];
+  const d = (v - PREV[key]) / Math.abs(PREV[key]); if (Math.abs(d) < 0.005) return ['', false];
+  const cls = better === 0 ? 'nt' : (d > 0) === (better > 0) ? 'up' : 'dn';
+  return [`<em class="${cls}">${d > 0 ? '▲' : '▼'}${Math.abs(d * 100).toFixed(d * 100 > 99 ? 0 : 1)}%</em>`, true];
+}
+function drawRead(){
+  const r = last, nb = r.drc.filter(d => !d.ok).length, NOW = {};
+  $('rname').textContent = r.name + (ST.wmode === 'taper' ? '・楔形線寬' : '・等寬');
+  NOW.Km = r.Km; const dk = delta('Km', r.Km, 1);
+  $('rkm').innerHTML = `${fmt(r.Km, 4)}<small>N·m/√W</small>${dk[0].replace('<em', '<em')}`;
+  const tOk = Math.abs(r.Nph - r.Ntarget) < 0.5;
+  const kv = [['每相串聯匝數・' + r.knob, (tOk ? '' : '目標 ' + r.Ntarget + ' → ') + fmt(r.Nph, r.Nph % 1 ? 1 : 0) + ' 匝', 'wide' + (tOk ? '' : ' bad'), 'N', r.Nph, 0], ['相電阻', fmt(r.Rph,3)+' Ω', '', 'R', r.Rph, -1], ['端子間電阻（' + (params.cnMode === 'Y' ? 'Y' : 'Δ') + '）', fmt(r.RLL,3)+' Ω', '', 'RLL', r.RLL, -1], ['線電壓常數', fmt(r.KeLL*1000*Math.PI/30, 2)+' V/krpm', '', 'Ke', r.KeLL, 0], ['Kt', fmt(r.Kt*1000,2)+' mN·m/A', '', 'Kt', r.Kt, 0], ['kw·ks', fmt(r.kwks,3), '', 'kw', r.kwks, 1], ['銅損 @ 目標轉矩', fmt(r.Pcu,2)+' W', '', 'Pcu', r.Pcu, -1], ['IR 壓降峰值', fmt(r.Vdrop,2)+' V', '', 'V', r.Vdrop, -1], ...(r.skew ? [['疊層斜極係數（基波／5 次／7 次）', `${r.skew.ks.toFixed(3)}／${r.skew.k5.toFixed(2)}／${r.skew.k7.toFixed(2)}`, 'wide', 'sk', r.skew.ks, 0]] : []), ['過孔（盲／埋／通）', `${r.viaInfo.kinds.blind}／${r.viaInfo.kinds.buried}／${r.viaInfo.kinds.through}`, '', 'vc', r.viaInfo.viaCount, -1], ['設計規則', nb ? nb+' 項未通過' : '全部通過', nb ? 'bad' : '', 'nb', nb, -1]];
+  kv.forEach(x => NOW[x[3]] = x[4]);
+  $('rkv').innerHTML = kv.map(([a,b,c,key,v,bt]) => { const [dl] = key === 'nb' ? [''] : delta(key, v, bt); const ch = CUR && CUR[key] !== v; return `<div class="${c||''}${ch ? ' chg' : ''}"><b>${b}</b><span>${a}${dl}</span></div>`; }).join('');
+  CUR = NOW;
+  $('rfail').textContent = nb ? '未通過：' + r.drc.filter(d => !d.ok).map(d => d.msg).join('；') : '';
+  $('rbar').innerHTML = bar(r.share);
+  $('rkeys').innerHTML = ['active','outer','inner','via'].map(k => `<span><i style="background:${KCOL[k]}"></i>${KNAME[k]} ${(r.share[k]*100).toFixed(0)}%</span>`).join('');
+  $('rdrc').innerHTML = r.drc.map(d => `<li class="${d.ok?'ok':'bad'}">${d.msg}</li>`).join('');
+}
+function drawNear(){
+  const r = last, f = v => +(+v).toFixed(1);
+  $('near').innerHTML = '可達：' + r.near.map(v => `<button data-n="${f(v)}" aria-pressed="${Math.abs(v - r.Nph) < 0.01}">${f(v)}</button>`).join('') + `<span>步距 ${f(r.unit)} 匝</span>`;
+}
+function drawCmp(){
+  const rows = results, passing = rows.filter(r => r.pass), best = passing.length ? passing.reduce((a,b) => a.Km > b.Km ? a : b) : null;
+  let h = '<thead><tr><th>繞法</th><th>匝數</th><th>Km (N·m/√W)</th><th>相電阻 (Ω)</th><th>kw·ks</th><th>銅損 (W)</th><th>規則</th></tr></thead><tbody>';
+  rows.forEach(r => { h += `<tr class="${r.key===ST.topo?'sel':''}" data-k="${r.key}"><td>${r.name}</td><td>${fmt(r.Nph, r.Nph % 1 ? 1 : 0)}</td><td class="${best&&r.key===best.key?'best':''}">${fmt(r.Km,4)}</td><td>${fmt(r.Rph,3)}</td><td>${fmt(r.kwks,3)}</td><td>${fmt(r.Pcu,2)}</td><td>${r.pass?'通過':'<span style="color:var(--bad)">未通過</span>'}</td></tr>`; });
+  $('cmp').innerHTML = h + '</tbody>';
+  $('cmpTitle').textContent = best ? `這組參數下 Km 最高的是${best.name}` : '所有繞法都有設計規則未通過';
+}
+function syncUI(){
+  document.querySelectorAll('#topo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ST.topo));
+  [...$('wmode').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === ST.wmode));
+  $('stairBox').classList.toggle('on', ST.topo === 'stair');
+  const g = last; let lb = '';
+  if (g && g.layersPerSet === 2) lb = [['top','上層'],['bot','下層'],['both','兩層']].map(([k,t]) => `<button class="vbtn" data-l="${k}" aria-pressed="${ST.layer===k}">${t}</button>`).join('');
+  else if (g && g.layersPerSet === 0){ lb = `<button class="vbtn" data-s="all" aria-pressed="${ST.layerS==='all'}">全部</button>`; for (let i = 0; i < params.L; i++) lb += `<button class="vbtn" data-s="${i}" aria-pressed="${String(ST.layerS)===String(i)}">L${i+1}</button>`; }
+  $('layerbar').innerHTML = lb;
+  $('explode').value = ST.explode;
+  document.querySelectorAll('[data-solo]').forEach(b => b.textContent = ST.solo === b.dataset.solo ? '返回四視圖' : '單獨檢視');
+  $('views').classList.toggle('solo', !!ST.solo);
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', !ST.solo || v.dataset.v === ST.solo));
+}
+function fitViews(){
+  const v = $('views'), m = document.querySelector('main');
+  if (window.matchMedia && window.matchMedia('(min-width:861px)').matches){ const top = v.getBoundingClientRect().top - m.getBoundingClientRect().top; v.style.height = Math.max(480, m.clientHeight - Math.max(0, top) - 14) + 'px'; }
+  else v.style.height = '';
+}
+function drawViews(){ if (!last) return; fitViews(); drawTop(); drawIso(); drawSec(); drawWid(); }
+function run(){
+  fillPoles(); fillSlots();
+  const p = readP(); params = p;
+  if (!valid(p)){ $('cmpTitle').textContent = '請檢查尺寸：需 Ri < Ro ≤ 板外緣，內緣 < Ri'; return; }
+  if (p.Nph > 2000 || p.stN * p.P > 400){ $('cmpTitle').textContent = '導體數太多，請降低極對數、n 或菱形數'; return; }
+  $('stStepR').value = p.stStep;
+  const heavy = KEYS.find(k => { const t = resolveTurns(p, k); return (k === 'spiral' ? t.p.Nt * p.Qs : k === 'pole' ? t.p.Nt * 2 * p.P : 6 * p.P * (t.p.n || 1)) > 900; });
+  if (heavy){ $('cmpTitle').textContent = '每層走線數太多，請降低繞線圈數或增加層數'; return; }
+  results = KEYS.map(k => evaluate(p, k));
+  last = results.find(r => r.key === ST.topo);
+  const cr = $('cutR'), lo = Math.max(0.2, rIn()) + 0.1, hi = rOut() - 0.1; cr.min = lo.toFixed(1); cr.max = hi.toFixed(1);
+  if (ST.cutR == null || ST.cutR < lo || ST.cutR > hi) ST.cutR = +(p.Ri + 0.6 * (p.Ro - p.Ri)).toFixed(1);
+  cr.value = ST.cutR; $('cutRv').textContent = ST.cutR.toFixed(1) + ' mm';
+  syncUI(); drawRead(); drawNear(); drawCmp(); drawViews(); save();
+}
+
+function flash(t){ $('msg').textContent = t; setTimeout(() => { if ($('msg').textContent === t) $('msg').textContent = ''; }, 2500); }
+function copy(text, label){ $('out').value = text; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => flash(label + ' 已複製')).catch(() => flash('無法直接複製，請展開下方手動選取')); else flash('無法直接複製，請展開下方手動選取'); }
+function dxf(){
+  const g = last, out = ['0','SECTION','2','ENTITIES'];
+  const lname = l => l === 'top' ? 'TOP' : l === 'bot' ? 'BOTTOM' : 'L' + (l + 1);
+  g.traces.forEach(tr => { const L = lname(tr.layer); out.push('0','POLYLINE','8',L,'66','1','70','1'); outline(tr).forEach(c => out.push('0','VERTEX','8',L,'10',c[0].toFixed(4),'20',c[1].toFixed(4))); out.push('0','SEQEND','8',L); });
+  g.cn.conn.forEach(tr => { const L = 'CONN_L' + (tr.layer + 1); out.push('0','POLYLINE','8',L,'66','1','70','1'); outline(tr).forEach(c => out.push('0','VERTEX','8',L,'10',c[0].toFixed(4),'20',c[1].toFixed(4))); out.push('0','SEQEND','8',L); });
+
+  g.cn.pads.forEach(pd => { const c = cart(pd.r, pd.t); out.push('0','CIRCLE','8','PAD_' + pd.label,'10',c[0].toFixed(4),'20',c[1].toFixed(4),'40',(params.cnPad/2).toFixed(4)); });
+  const seenV = new Set();
+  g.vias.concat(g.cn.cvias).forEach(v => viaSpans(v).forEach(([a, b]) => { if (a === b) return; const c = cart(v.r, v.t), kd = a === 0 && b === params.L - 1 ? 'THRU' : (a === 0 || b === params.L - 1) ? 'BLIND' : 'BURIED';
+    const nm = `VIA_${kd}_L${a+1}-L${b+1}`, key = nm + c[0].toFixed(3) + c[1].toFixed(3); if (seenV.has(key)) return; seenV.add(key);
+    const d = kd === 'THRU' || params.viaTech !== 'laser' ? params.drill : params.ld;
+    out.push('0','CIRCLE','8',nm,'10',c[0].toFixed(4),'20',c[1].toFixed(4),'40',(d/2).toFixed(4)); }));
+  out.push('0','ENDSEC','0','EOF'); return out.join('\n');
+}
+function csv(){
+  const head = ['繞法','線寬模式','Km_Nm_per_sqrtW','相電阻_ohm','kw_ks','Kt_Nm_per_A','銅損_W','IR壓降_V','有效邊佔比','外圈端部佔比','內圈端部佔比','過孔佔比','規則'];
+  return [head.join(',')].concat(results.map(r => [r.name, ST.wmode, r.Km.toFixed(5), r.Rph.toFixed(4), r.kwks.toFixed(4), r.Kt.toFixed(5), r.Pcu.toFixed(3), r.Vdrop.toFixed(3), r.share.active.toFixed(3), r.share.outer.toFixed(3), r.share.inner.toFixed(3), r.share.via.toFixed(3), r.pass?'通過':'未通過'].join(','))).join('\n');
+}
+
+document.querySelector('aside').addEventListener('focusin', e => { if (e.target.matches('input, select')) snapBase(); });
+document.querySelector('aside').addEventListener('pointerdown', e => { if (e.target.closest('button')) snapBase(); }, true);
+$('cmp').addEventListener('pointerdown', snapBase, true);
+document.querySelectorAll('aside input:not(#stStepR), aside select:not(#slots)').forEach(el => el.addEventListener('input', run));
+$('slots').addEventListener('input', e => { const f = FAM(ST.topo), v = +e.target.value; if (f === 'conc') ST.Qc = v; else if (f === 'dist'){ ST.qd = v; $('Nph').value = Math.round(v * Math.max(1, +$('L').value) * (+$('poles').value / 2) / Math.max(1, +$('a').value)); } else if (f === 'pole') ST.pa = v; else if ($('stMode').value === 'diag') $('Nph').value = Math.round(v * Math.max(1, +$('L').value) * (+$('poles').value / 2) / (2 * Math.max(1, +$('a').value))); else ST.stN = v; run(); });
+$('stStepR').addEventListener('input', e => { $('stStep').value = e.target.value; run(); });
+$('topo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ST.topo = b.dataset.k; VZ.top = VZ.iso = null; run(); });
+$('wmode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ST.wmode = b.dataset.k; run(); });
+$('layerbar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.l) ST.layer = b.dataset.l; else ST.layerS = b.dataset.s === 'all' ? 'all' : +b.dataset.s; syncUI(); drawTop(); save(); });
+$('cmp').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (!tr) return; ST.topo = tr.dataset.k; VZ.top = VZ.iso = null; run(); });
+$('cutR').addEventListener('input', e => { ST.cutR = +e.target.value; $('cutRv').textContent = ST.cutR.toFixed(1) + ' mm'; drawTop(); drawSec(); drawWid(); save(); });
+$('explode').addEventListener('input', e => { ST.explode = +e.target.value; drawIso(); save(); });
+$('isoReset').addEventListener('click', () => { ST.az = ST0.az; ST.el = ST0.el; ST.explode = ST0.explode; VZ.iso = null; $('explode').value = ST.explode; drawIso(); save(); });
+document.querySelectorAll('[data-solo]').forEach(b => b.addEventListener('click', () => { ST.solo = ST.solo === b.dataset.solo ? null : b.dataset.solo; syncUI(); requestAnimationFrame(drawViews); }));
+bindVBZoom('top', () => drawTop(), false);
+bindVBZoom('iso', () => drawIso(), true);
+bindXZoom('sec', () => 0, () => sectionRects().span, 46, 14, () => drawSec());
+bindXZoom('wid', () => params.Rb, () => params.Re, 48, 16, () => drawWid());
+$('reset').addEventListener('click', () => { NUM.concat(SEL).forEach(k => $(k).value = DEFAULTS[k]); $('poles').value = 8; Object.assign(ST, ST0); Object.keys(VZ).forEach(k => VZ[k] = null); Object.keys(XZ).forEach(k => XZ[k] = null); run(); });
+$('near').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (!b) return; $('Nph').value = Math.round(+b.dataset.n); run(); });
+$('cpDxf').addEventListener('click', () => copy(dxf(), 'DXF'));
+$('seqBtn').addEventListener('click', () => seqToggle());
+$('trace').addEventListener('change', () => { if ($('trace').value !== 'on' && SEQ.on) seqToggle(false); });
+$('cpSvg').addEventListener('click', () => copy('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + $('top').getAttribute('viewBox') + '"><rect x="-999" y="-999" width="1998" height="1998" fill="#14181d"/>' + $('top').innerHTML + '</svg>', 'SVG'));
+$('cpCsv').addEventListener('click', () => copy(csv(), 'CSV'));
+$('cpJson').addEventListener('click', () => copy(JSON.stringify(Object.assign({topology: ST.topo, poles: 2*params.P, slots: $('slots').selectedOptions[0] && $('slots').selectedOptions[0].text}, params), null, 2), 'JSON'));
+window.addEventListener('resize', () => { if (last){ fitViews(); drawSec(); drawWid(); } });
+document.querySelectorAll('details.grp').forEach(d => d.addEventListener('toggle', () => { try { const o = JSON.parse(localStorage.getItem('pcbgenGrp') || '{}'); o[d.dataset.g] = d.open; localStorage.setItem('pcbgenGrp', JSON.stringify(o)); } catch (e) {} }));
+try { const o = JSON.parse(localStorage.getItem('pcbgenGrp') || '{}'); document.querySelectorAll('details.grp').forEach(d => { if (o[d.dataset.g] === false) d.open = false; }); } catch (e) {}
+if (typeof ResizeObserver !== 'undefined'){ const roViews = new ResizeObserver(() => { if (last){ drawSec(); drawWid(); } }); ['sec','wid'].forEach(id => roViews.observe($(id))); }
+load(); run();
+/* ---------- 深色／淺色切換 ---------- */
+(function(){
+  const KEY = 'pcbwar-theme', btn = $('theme'), mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  const SUN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3"/></svg>';
+  const MOON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg>';
+  let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  const cur = () => document.documentElement.dataset.theme || ((mq && mq.matches) ? 'dark' : 'light');
+  const paint = () => { const d = cur() === 'dark'; btn.innerHTML = (d ? MOON : SUN) + (d ? '深色' : '淺色'); btn.title = d ? '切換為淺色' : '切換為深色'; };
+  if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
+  btn.addEventListener('click', () => { const t = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) {} paint(); });
+  if (mq && mq.addEventListener) mq.addEventListener('change', paint);
+  paint();
+})();
+}
+
+</script>
+</body>
+</html>
