@@ -17,7 +17,10 @@ header{height:44px;padding:0 14px;display:flex;align-items:center;gap:12px;backg
 .logo{width:18px;height:18px;border:2px solid #e8590c;border-radius:50%;position:relative;flex:none}.logo::after{content:"";position:absolute;inset:3px;border:1.5px solid #8d98a4;border-radius:50%}
 h1{font:600 14px/1 Inter,sans-serif;letter-spacing:.01em;margin:0;white-space:nowrap}
 header p{margin:0;color:#8d98a4;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:12px;border-left:1px solid #39414b}
-.thm{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;font:500 11.5px Inter,"Noto Sans TC",sans-serif;color:#c3ccd5;background:#232a32;border:1px solid #39414b;border-radius:var(--r);cursor:pointer}.thm:hover{background:#2c343d;color:#fff}.thm svg{width:13px;height:13px}
+.cadw{margin-left:auto;position:relative}.thm.cad{background:#e8590c;border-color:#e8590c;color:#fff}.thm.cad:hover{background:#ff6b1f;color:#fff}
+.cadm{position:absolute;right:0;top:32px;z-index:50;min-width:330px;background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.25);padding:4px}
+.cadm button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;border:0;background:transparent;color:inherit;font:12.5px Inter,"Noto Sans TC",sans-serif;padding:7px 10px;border-radius:2px;cursor:pointer}.cadm button:hover{background:var(--prisoft)}.cadm b{font:600 11.5px var(--mono);color:var(--acc);min-width:3.2em}
+.thm{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;font:500 11.5px Inter,"Noto Sans TC",sans-serif;color:#c3ccd5;background:#232a32;border:1px solid #39414b;border-radius:var(--r);cursor:pointer}.thm:hover{background:#2c343d;color:#fff}.thm svg{width:13px;height:13px}
 .ver{font:500 11px var(--mono);color:#8d98a4;border:1px solid #39414b;border-radius:var(--r);padding:1px 6px}
 h2{font:600 12px/1.3 Inter,"Noto Sans TC",sans-serif;margin:0 0 8px;color:var(--mute);letter-spacing:.04em}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px}
@@ -119,6 +122,7 @@ td.best{color:var(--acc);font-weight:600}
 .btns{display:flex;flex-wrap:wrap;gap:6px}
 .btns button,#reset{min-height:30px;font:500 12px Inter,"Noto Sans TC",sans-serif;border:1px solid var(--line);border-radius:var(--r);background:var(--surf);color:var(--ink);cursor:pointer;padding:4px 12px}
 .btns button:hover,#reset:hover{border-color:var(--faint);background:var(--panel)}
+.cadrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:10px;font-size:12.5px}.cadrow button.pri{min-height:30px;padding:4px 16px;font:600 12px Inter,"Noto Sans TC",sans-serif;background:var(--acc);border:1px solid var(--acc);color:#fff;border-radius:var(--r);cursor:pointer}
 #msg{font-size:12px;color:var(--ok);min-height:1.4em}
 textarea{width:100%;height:120px;font:11px/1.4 var(--mono);border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);padding:8px}
 .note{font-size:12px;color:var(--mute)}
@@ -165,8 +169,9 @@ main,aside{overflow-y:auto;min-height:0}
   <span class="logo" aria-hidden="true"></span>
   <h1>PCB Winding Auto-Routing</h1>
   <p>無鐵芯軸向磁通 PCB 定子・繞組佈線與電磁評估</p>
+  <span id="cadWrap" class="cadw"><button id="cadBtn" class="thm cad" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5v1h11v-1"/></svg>輸出 CAD 檔 ▾</button><div id="cadMenu" class="cadm" hidden></div></span>
   <button id="theme" class="thm" type="button" aria-label="切換深色／淺色"></button>
-  <span class="ver">v0.13</span>
+  <span class="ver">v0.14</span>
 </header>
 <div class="wrap">
 <main>
@@ -233,6 +238,7 @@ main,aside{overflow-y:auto;min-height:0}
 
   <section class="card">
     <h2>匯出</h2>
+    <div class="cadrow"><span>CAD 檔</span><select id="cadFmt"></select><button id="cadGo" class="pri" type="button">下載</button></div>
     <div class="btns">
       <button id="cpDxf">複製 DXF</button>
       <button id="cpSvg">複製俯視 SVG</button>
@@ -326,7 +332,7 @@ main,aside{overflow-y:auto;min-height:0}
   <div class="btns"><button id="reset">回到範例參數</button></div>
 </aside>
 </div>
-<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.13</footer>
+<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.14</footer>
 <script>
 // ===== PCB 定子繞組產生器：核心計算（單位：mm、Ω、T、N·m） =====
 const TAU = Math.PI * 2;
@@ -1576,6 +1582,133 @@ function dxf(){
     out.push('0','CIRCLE','8',nm,'10',c[0].toFixed(4),'20',c[1].toFixed(4),'40',(d/2).toFixed(4)); }));
   out.push('0','ENDSEC','0','EOF'); return out.join('\n');
 }
+
+/* ---------- CAD 檔匯出 ---------- */
+const CAD_FMT = {
+  dxf:    {name: 'DXF（AutoCAD R12・每層一個圖層）', ext: 'dxf'},
+  gerber: {name: 'Gerber RS-274X ＋ Excellon 鑽孔（ZIP，PCB 製造）', ext: 'zip'},
+  svg:    {name: 'SVG（俯視向量圖・每層一個群組）', ext: 'svg'},
+  dxfz:   {name: 'DXF 分層檔（ZIP，每層一個檔）', ext: 'zip'}
+};
+function cadBase(){ const r = results.find(x => x.key === ST.topo) || {}; return `PCBWAR_${ST.topo}_${params.P*2}P_L${params.L}`; }
+function copperLayers(){ // 每一實體銅層的走線、接線、焊盤、過孔環
+  const g = last, p = params, L = p.L, out = [];
+  const tagOf = i => g.layersPerSet === 2 ? (i % 2 === 0 ? 'top' : 'bot') : g.layersPerSet === 1 ? 'top' : i;
+  const vr = v => { const sp = viaSpans(v).filter(s => s[0] !== s[1]); return sp; };
+  for (let i = 0; i < L; i++){
+    const polys = g.traces.filter(t => t.layer === tagOf(i)).map(t => ({poly: outline(t), ph: t.ph}))
+      .concat(g.cn.conn.filter(t => t.layer === i).map(t => ({poly: outline(t), ph: t.ph, conn: true})));
+    const flashes = [];
+    g.cn.pads.forEach(pd => { const c = cart(pd.r, pd.t); flashes.push({x: c[0], y: c[1], d: p.cnPad, kind: 'pad'}); });
+    const seen = new Set();
+    g.vias.concat(g.cn.cvias).forEach(v => vr(v).forEach(([a, b]) => { if (i < a || i > b) return; const c = cart(v.r, v.t), k = c[0].toFixed(3)+','+c[1].toFixed(3); if (seen.has(k)) return; seen.add(k);
+      const dr = (a === 0 && b === L - 1) || p.viaTech !== 'laser' ? p.drill : p.ld; flashes.push({x: c[0], y: c[1], d: dr + 2*p.ring, kind: 'via'}); }));
+    out.push({i, name: 'L' + (i+1), polys, flashes});
+  }
+  return out;
+}
+function drillSets(){
+  const g = last, p = params, L = p.L, sets = {}, seen = new Set();
+  const add = (a, b, x, y, d) => { const k = `${a}-${b}`; (sets[k] = sets[k] || {a, b, holes: []}).holes.push({x, y, d}); };
+  g.cn.pads.forEach(pd => { const c = cart(pd.r, pd.t); add(0, L - 1, c[0], c[1], p.drill); });
+  g.vias.concat(g.cn.cvias).forEach(v => viaSpans(v).forEach(([a, b]) => { if (a === b) return; const c = cart(v.r, v.t), key = `${a}-${b}@${c[0].toFixed(3)},${c[1].toFixed(3)}`; if (seen.has(key)) return; seen.add(key);
+    add(a, b, c[0], c[1], (a === 0 && b === L - 1) || p.viaTech !== 'laser' ? p.drill : p.ld); }));
+  return Object.values(sets);
+}
+function boardRadii(){ // 外形：銅箔最大／最小半徑外加 0.5 mm 邊距
+  let lo = Infinity, hi = 0; copperLayers().forEach(cl => { cl.polys.forEach(o => o.poly.forEach(c => { const r = Math.hypot(c[0], c[1]); lo = Math.min(lo, r); hi = Math.max(hi, r); }));
+    cl.flashes.forEach(f => { const r = Math.hypot(f.x, f.y); lo = Math.min(lo, r - f.d/2); hi = Math.max(hi, r + f.d/2); }); });
+  const m = 0.5; return {Ro: +Math.max(params.Re, hi + m).toFixed(3), Ri: +Math.max(0, Math.min(params.Rb, lo - m)).toFixed(3)};
+}
+const circPts = (r, n) => Array.from({length: n + 1}, (_, k) => [r*Math.cos(2*Math.PI*k/n), r*Math.sin(2*Math.PI*k/n)]);
+function dxfLayered(only){
+  const p = params, out = ['0','SECTION','2','HEADER','9','$INSUNITS','70','4','9','$MEASUREMENT','70','1','0','ENDSEC','0','SECTION','2','ENTITIES'];
+  const pl = (lay, pts, closed) => { out.push('0','POLYLINE','8',lay,'66','1','70', closed ? '1' : '0'); pts.forEach(c => out.push('0','VERTEX','8',lay,'10',c[0].toFixed(4),'20',c[1].toFixed(4))); out.push('0','SEQEND','8',lay); };
+  const ci = (lay, x, y, r) => out.push('0','CIRCLE','8',lay,'10',x.toFixed(4),'20',y.toFixed(4),'40',r.toFixed(4));
+  const base = only == null || only === 'base';
+  if (base){ const B = boardRadii(); ci('OUTLINE', 0, 0, B.Ro); if (B.Ri > 0) ci('OUTLINE', 0, 0, B.Ri); }
+  copperLayers().forEach(cl => { if (only != null && only !== cl.i) return;
+    cl.polys.forEach(o => pl(`${cl.name}_${o.conn ? 'CONN' : 'ABC'[o.ph] || 'N'}`, o.poly, true));
+    cl.flashes.forEach(f => ci(`${cl.name}_${f.kind === 'pad' ? 'PAD' : 'VIA'}`, f.x, f.y, f.d/2)); });
+  if (base) drillSets().forEach(s => s.holes.forEach(hh => ci(`DRILL_L${s.a+1}-L${s.b+1}`, hh.x, hh.y, hh.d/2)));
+  out.push('0','ENDSEC','0','EOF'); return out.join('\r\n');
+}
+function gerberLayer(cl, side){
+  const f = v => Math.round(v * 1e6).toString(), ap = new Map(); let n = 10;
+  cl.flashes.forEach(fl => { const k = fl.d.toFixed(4); if (!ap.has(k)) ap.set(k, n++); });
+  const o = ['G04 PCB Winding Auto-Routing*', `%TF.FileFunction,Copper,L${cl.i+1},${side}*%`, '%TF.FilePolarity,Positive*%', '%FSLAX46Y46*%', '%MOMM*%', '%LPD*%'];
+  ap.forEach((d, k) => o.push(`%ADD${d}C,${k}*%`));
+  cl.polys.forEach(pp => { o.push('G36*'); pp.poly.forEach((c, k) => o.push(`X${f(c[0])}Y${f(c[1])}D0${k ? 1 : 2}*`)); const c = pp.poly[0]; o.push(`X${f(c[0])}Y${f(c[1])}D01*`, 'G37*'); });
+  ap.forEach((d, k) => { o.push(`D${d}*`); cl.flashes.filter(fl => fl.d.toFixed(4) === k).forEach(fl => o.push(`X${f(fl.x)}Y${f(fl.y)}D03*`)); });
+  o.push('M02*'); return o.join('\n');
+}
+function gerberOutline(){
+  const p = params, f = v => Math.round(v * 1e6).toString(), o = ['G04 PCB Winding Auto-Routing*', '%TF.FileFunction,Profile,NP*%', '%FSLAX46Y46*%', '%MOMM*%', '%ADD10C,0.100000*%', 'D10*', 'G75*'];
+  const B = boardRadii(); [B.Ro, B.Ri].filter(r => r > 0).forEach(r => { o.push(`X${f(r)}Y0D02*`, 'G03*', `X${f(r)}Y0I${f(-r)}J0D01*`, 'G01*'); });
+  o.push('M02*'); return o.join('\n');
+}
+function excellon(s, L){
+  const tools = [...new Set(s.holes.map(hh => hh.d.toFixed(3)))], o = ['M48', '; PCB Winding Auto-Routing', `; ${s.a === 0 && s.b === L - 1 ? 'PTH through' : 'Plated blind/buried'} L${s.a+1}-L${s.b+1}`, 'FMAT,2', 'METRIC,TZ', '; #@! TF.FileFunction,Plated,' + (s.a+1) + ',' + (s.b+1) + ',' + (s.a === 0 && s.b === L - 1 ? 'PTH' : s.a === 0 || s.b === L - 1 ? 'Blind' : 'Buried')];
+  tools.forEach((d, k) => o.push(`T${k+1}C${d}`)); o.push('%', 'G90', 'G05');
+  tools.forEach((d, k) => { o.push(`T${k+1}`); s.holes.filter(hh => hh.d.toFixed(3) === d).forEach(hh => o.push(`X${hh.x.toFixed(4)}Y${hh.y.toFixed(4)}`)); });
+  o.push('T0', 'M30'); return o.join('\n');
+}
+function svgCad(){
+  const p = params, B = boardRadii(), R = B.Ro + 1, cols = ['#d94a3a','#2f9e5b','#2f74c0'], lay = copperLayers(), L = p.L;
+  const pts = a => a.map(c => c[0].toFixed(4) + ',' + (-c[1]).toFixed(4)).join(' ');
+  let s = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${(2*R).toFixed(2)}mm" height="${(2*R).toFixed(2)}mm" viewBox="${-R} ${-R} ${2*R} ${2*R}">\n<title>PCB Winding Auto-Routing ${cadBase()}</title>\n`;
+  s += `<g id="OUTLINE" fill="none" stroke="#000" stroke-width="0.05"><circle r="${B.Ro}"/>${B.Ri > 0 ? `<circle r="${B.Ri}"/>` : ''}</g>\n`;
+  lay.slice().reverse().forEach(cl => { s += `<g id="${cl.name}" opacity="${(0.35 + 0.65 * (L - 1 - cl.i) / Math.max(1, L - 1)).toFixed(2)}">`;
+    cl.polys.forEach(o => s += `<polygon points="${pts(o.poly)}" fill="${o.conn ? '#888' : cols[o.ph] || '#888'}"/>`);
+    cl.flashes.forEach(fl => s += `<circle cx="${fl.x.toFixed(4)}" cy="${(-fl.y).toFixed(4)}" r="${(fl.d/2).toFixed(4)}" fill="#b8860b"/>`); s += '</g>\n'; });
+  s += '<g id="DRILL" fill="#fff" stroke="#000" stroke-width="0.02">'; drillSets().forEach(st => st.holes.forEach(hh => s += `<circle cx="${hh.x.toFixed(4)}" cy="${(-hh.y).toFixed(4)}" r="${(hh.d/2).toFixed(4)}"/>`)); s += '</g>\n</svg>';
+  return s;
+}
+// 不壓縮 ZIP
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function zip(files){
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xffff, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xffff;
+  files.forEach(([name, text]) => {
+    const nb = enc.encode(name), db = enc.encode(text); let c = 0xFFFFFFFF; for (let i = 0; i < db.length; i++) c = CRC[(c ^ db[i]) & 0xff] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
+    const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(10, dt, true); lh.setUint16(12, dd, true); lh.setUint32(14, c, true); lh.setUint32(18, db.length, true); lh.setUint32(22, db.length, true); lh.setUint16(26, nb.length, true);
+    const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(12, dt, true); ch.setUint16(14, dd, true); ch.setUint32(16, c, true); ch.setUint32(20, db.length, true); ch.setUint32(24, db.length, true); ch.setUint16(28, nb.length, true); ch.setUint32(42, off, true);
+    parts.push(lh.buffer, nb, db); cen.push(ch.buffer, nb); off += 30 + nb.length + db.length;
+  });
+  const csz = cen.reduce((a, b) => a + (b.byteLength || b.length), 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, csz, true); end.setUint32(16, off, true);
+  return new Blob(parts.concat(cen, [end.buffer]), {type: 'application/zip'});
+}
+function cadBlob(fmt){
+  const L = params.L, base = cadBase();
+  if (fmt === 'dxf') return [new Blob([dxfLayered()], {type: 'application/dxf'}), base + '.dxf'];
+  if (fmt === 'svg') return [new Blob([svgCad()], {type: 'image/svg+xml'}), base + '.svg'];
+  if (fmt === 'dxfz') return [zip([['OUTLINE_DRILL.dxf', dxfLayered('base')]].concat(copperLayers().map(cl => [`${cl.name}.dxf`, dxfLayered(cl.i)]))), base + '_DXF.zip'];
+  const cls = copperLayers(), ext = i => i === 0 ? 'GTL' : i === L - 1 ? 'GBL' : 'G' + (i + 1);
+  const files = cls.map(cl => [`${base}-L${cl.i+1}.${ext(cl.i)}`, gerberLayer(cl, cl.i === 0 ? 'Top' : cl.i === L - 1 ? 'Bot' : 'Inr')]);
+  files.push([`${base}-Edge_Cuts.GKO`, gerberOutline()]);
+  drillSets().forEach(s => files.push([`${base}-${s.a === 0 && s.b === L - 1 ? 'PTH' : 'L' + (s.a+1) + '-L' + (s.b+1)}.drl`, excellon(s, L)]));
+  files.push(['README.txt', [`PCB Winding Auto-Routing 匯出`, `繞法：${ST.topo}　層數：${L}　單位：mm`, `銅層：${files.filter(f => /\.G(TL|BL|\d+)$/.test(f[0])).map(f => f[0]).join(', ')}`, `外形：*-Edge_Cuts.GKO（外半徑 ${boardRadii().Ro}，內孔半徑 ${boardRadii().Ri}；含接線區，銅箔外留 0.5 mm）`, `鑽孔：每個層跨距一個 Excellon 檔（PTH 為貫穿，其餘為盲／埋孔）`, `出線焊盤鑽孔沿用過孔鑽徑 ${params.drill} mm，請依實際接線需求調整。`].join('\r\n')]);
+  return [zip(files), base + '_Gerber.zip'];
+}
+let DLNS; // artifact 檢視器的下載能力（GitHub Pages 等一般網頁為 null）
+const dlns = () => DLNS !== undefined ? Promise.resolve(DLNS) : (window.claude && window.claude.use ? window.claude.use('downloads').then(n => (DLNS = n), () => (DLNS = null)) : Promise.resolve(DLNS = null));
+const ALLOW = /\.(zip|svg|txt|json|csv|html)$/i;
+async function cadDownload(fmt){
+  let blob, name;
+  try { [blob, name] = cadBlob(fmt); } catch (e) { flash('輸出失敗：' + e.message); return; }
+  const ns = await dlns();
+  if (ns){
+    if (!ALLOW.test(name)){ blob = zip([[name, await blob.text()]]); name = name + '.zip'; } // 檢視器不收 .dxf，包成 ZIP
+    try { await ns.save({filename: name, data: blob}); flash(`已輸出 ${name}（${(blob.size/1024).toFixed(0)} KB）`); }
+    catch (e) { const c = e && e.code; flash(c === 'declined' ? '已取消下載' : c === 'rate_limited' ? '已有下載確認視窗開啟，請稍候再試' : c === 'host_unavailable' ? '這個 App 無法存檔，請改用瀏覽器或電腦開啟' : '無法下載：' + (c || e)); }
+    return;
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  flash(`已輸出 ${name}（${(blob.size/1024).toFixed(0)} KB）`);
+}
+
 function csv(){
   const head = ['繞法','線寬模式','Km_Nm_per_sqrtW','相電阻_ohm','kw_ks','Kt_Nm_per_A','銅損_W','IR壓降_V','有效邊佔比','外圈端部佔比','內圈端部佔比','過孔佔比','規則'];
   return [head.join(',')].concat(results.map(r => [r.name, ST.wmode, r.Km.toFixed(5), r.Rph.toFixed(4), r.kwks.toFixed(4), r.Kt.toFixed(5), r.Pcu.toFixed(3), r.Vdrop.toFixed(3), r.share.active.toFixed(3), r.share.outer.toFixed(3), r.share.inner.toFixed(3), r.share.via.toFixed(3), r.pass?'通過':'未通過'].join(','))).join('\n');
@@ -1601,7 +1734,14 @@ bindXZoom('sec', () => 0, () => sectionRects().span, 46, 14, () => drawSec());
 bindXZoom('wid', () => params.Rb, () => params.Re, 48, 16, () => drawWid());
 $('reset').addEventListener('click', () => { NUM.concat(SEL).forEach(k => $(k).value = DEFAULTS[k]); $('poles').value = 8; Object.assign(ST, ST0); Object.keys(VZ).forEach(k => VZ[k] = null); Object.keys(XZ).forEach(k => XZ[k] = null); run(); });
 $('near').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (!b) return; $('Nph').value = Math.round(+b.dataset.n); run(); });
-$('cpDxf').addEventListener('click', () => copy(dxf(), 'DXF'));
+$('cpDxf').addEventListener('click', () => copy(dxfLayered(), 'DXF'));
+$('cadGo').addEventListener('click', () => cadDownload($('cadFmt').value));
+$('cadBtn').addEventListener('click', e => { e.stopPropagation(); const m = $('cadMenu'); m.hidden = !m.hidden; $('cadBtn').setAttribute('aria-expanded', !m.hidden); });
+$('cadMenu').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (!b) return; $('cadMenu').hidden = true; $('cadBtn').setAttribute('aria-expanded', false); cadDownload(b.dataset.f); });
+document.addEventListener('click', e => { if (!e.target.closest('#cadWrap')){ $('cadMenu').hidden = true; $('cadBtn').setAttribute('aria-expanded', false); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cadMenu').hidden){ $('cadMenu').hidden = true; $('cadBtn').setAttribute('aria-expanded', false); } });
+$('cadMenu').innerHTML = Object.entries(CAD_FMT).map(([k, v]) => `<button type="button" data-f="${k}"><b>.${v.ext}</b>${v.name}</button>`).join('');
+$('cadFmt').innerHTML = Object.entries(CAD_FMT).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
 $('seqBtn').addEventListener('click', () => seqToggle());
 $('trace').addEventListener('change', () => { if ($('trace').value !== 'on' && SEQ.on) seqToggle(false); });
 $('cpSvg').addEventListener('click', () => copy('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + $('top').getAttribute('viewBox') + '"><rect x="-999" y="-999" width="1998" height="1998" fill="#14181d"/>' + $('top').innerHTML + '</svg>', 'SVG'));
