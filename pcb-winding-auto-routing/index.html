@@ -23,7 +23,7 @@ header p{margin:0;color:#8d98a4;font-size:12px;white-space:nowrap;overflow:hidde
 .thm{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;font:500 11.5px Inter,"Noto Sans TC",sans-serif;color:#c3ccd5;background:#232a32;border:1px solid #39414b;border-radius:var(--r);cursor:pointer}.thm:hover{background:#2c343d;color:#fff}.thm svg{width:13px;height:13px}
 .ver{font:500 11px var(--mono);color:#8d98a4;border:1px solid #39414b;border-radius:var(--r);padding:1px 6px}
 h2{font:600 12px/1.3 Inter,"Noto Sans TC",sans-serif;margin:0 0 8px;color:var(--mute);letter-spacing:.04em}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px}
 aside{border-left:1px solid var(--line);padding:0 0 12px;background:var(--surf)}
 main{padding:10px 12px;display:grid;gap:10px;align-content:start}
 fieldset{border:0;padding:0;margin:0 0 14px}
@@ -215,12 +215,12 @@ button.info:hover,button.info[aria-expanded=true]{background:var(--pri);border-c
 #arOv .ar-kv span{display:block;font-size:10.5px;color:var(--mute)}
 #arOv .ar-kv b{font:600 14px var(--mono)}
 #arOv .ar-kv.ar-dim b{color:var(--faint)}
-.rtab{display:grid;grid-template-columns:minmax(0,1fr) 136px 66px;gap:4px 6px;align-items:center;margin:6px 0 8px;font-size:12px}
+.rtab{display:grid;grid-template-columns:minmax(0,1fr) 168px 66px;gap:4px 6px;align-items:center;margin:6px 0 8px;font-size:12px}
 .rtab .rh{font-size:10.5px;color:var(--faint);letter-spacing:.04em;border-bottom:1px solid var(--line2);padding-bottom:3px}
 .rtab .rn{line-height:1.3}
 .rtab .rv{display:flex;gap:3px;align-items:center;font:11px var(--mono);color:var(--faint)}
 .rtab .rv input{min-height:24px;padding:1px 4px;font-size:11.5px}
-.rtab .rv em{font-style:normal;white-space:nowrap;flex:none}.rtab .rv input{flex:1;min-width:0}
+.rtab .rv em{font-style:normal;white-space:nowrap;flex:none}.rtab .rv input{flex:1;min-width:3.6em}
 .rtab select{min-height:24px;padding:1px 3px;font-size:11.5px}
 .rtab select.lv-warn{color:#b7791f}.rtab select.lv-off{color:var(--faint)}
 .rbtns button{min-height:26px;padding:2px 9px;font-size:11.5px}
@@ -274,7 +274,7 @@ main,aside{overflow-y:auto;min-height:0}
   <button id="arBtn" class="thm arb" type="button" title="播放目前設計的自動佈線過程"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7-4.5z"/></svg>自動佈線動畫</button>
   <span id="cadWrap" class="cadw"><button id="cadBtn" class="thm cad" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5v1h11v-1"/></svg>輸出 CAD 檔 ▾</button><div id="cadMenu" class="cadm" hidden></div></span>
   <button id="theme" class="thm" type="button" aria-label="切換深色／淺色"></button>
-  <span class="ver">v0.23</span>
+  <span class="ver">v0.24</span>
 </header>
 <div class="wrap">
 <main>
@@ -490,7 +490,7 @@ main,aside{overflow-y:auto;min-height:0}
 
 <div id="infoPop" class="infop" role="dialog" aria-modal="false" hidden><div class="ih"><b id="infoT"></b><button type="button" id="infoX" aria-label="關閉">✕</button></div><div id="infoB" class="ib"></div></div>
 </div>
-<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.23</footer>
+<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.24</footer>
 <script>
 // ===== PCB 定子繞組產生器：核心計算（單位：mm、Ω、T、N·m） =====
 const TAU = Math.PI * 2;
