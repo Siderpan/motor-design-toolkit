@@ -215,6 +215,16 @@ button.info:hover,button.info[aria-expanded=true]{background:var(--pri);border-c
 #arOv .ar-kv span{display:block;font-size:10.5px;color:var(--mute)}
 #arOv .ar-kv b{font:600 14px var(--mono)}
 #arOv .ar-kv.ar-dim b{color:var(--faint)}
+.rtab{display:grid;grid-template-columns:minmax(0,1fr) 136px 66px;gap:4px 6px;align-items:center;margin:6px 0 8px;font-size:12px}
+.rtab .rh{font-size:10.5px;color:var(--faint);letter-spacing:.04em;border-bottom:1px solid var(--line2);padding-bottom:3px}
+.rtab .rn{line-height:1.3}
+.rtab .rv{display:flex;gap:3px;align-items:center;font:11px var(--mono);color:var(--faint)}
+.rtab .rv input{min-height:24px;padding:1px 4px;font-size:11.5px}
+.rtab .rv em{font-style:normal;white-space:nowrap;flex:none}.rtab .rv input{flex:1;min-width:0}
+.rtab select{min-height:24px;padding:1px 3px;font-size:11.5px}
+.rtab select.lv-warn{color:#b7791f}.rtab select.lv-off{color:var(--faint)}
+.rbtns button{min-height:26px;padding:2px 9px;font-size:11.5px}
+ul.drc li.warn{color:#b7791f}ul.drc li.warn::before{content:"!";color:#d29922}
 #msg{font-size:12px;color:var(--ok);min-height:1.4em}
 textarea{width:100%;height:120px;font:11px/1.4 var(--mono);border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);padding:8px}
 .note{font-size:12px;color:var(--mute)}
@@ -264,7 +274,7 @@ main,aside{overflow-y:auto;min-height:0}
   <button id="arBtn" class="thm arb" type="button" title="播放目前設計的自動佈線過程"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7-4.5z"/></svg>自動佈線動畫</button>
   <span id="cadWrap" class="cadw"><button id="cadBtn" class="thm cad" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5v1h11v-1"/></svg>輸出 CAD 檔 ▾</button><div id="cadMenu" class="cadm" hidden></div></span>
   <button id="theme" class="thm" type="button" aria-label="切換深色／淺色"></button>
-  <span class="ver">v0.21</span>
+  <span class="ver">v0.23</span>
 </header>
 <div class="wrap">
 <main>
@@ -416,6 +426,12 @@ main,aside{overflow-y:auto;min-height:0}
     <label class="row" id="ldRow"><span>雷射孔徑<button type="button" class="info" data-info="ld" aria-label="雷射孔徑 說明">i</button></span><input id="ld" type="number" step="0.025" min="0.05" value="0.1"><span>mm</span></label>
     <label class="row"><span>過孔填孔<button type="button" class="info" data-info="viaFill" aria-label="過孔填孔 說明">i</button></span><select id="viaFill"><option value="none">不填（孔壁電鍍）</option><option value="filled">電鍍填銅</option></select><span></span></label>
   </details>
+  <details class="grp" open data-g="設計規則" id="rulesBox"><summary>設計規則<button type="button" class="info" data-info="rules" aria-label="設計規則 說明">i</button></summary>
+    <label class="row wide"><span>製程預設<button type="button" class="info" data-info="rPreset" aria-label="製程預設 說明">i</button></span><select id="rPreset"><option value="std">一般量產</option><option value="adv">進階</option><option value="hdi">HDI</option><option value="custom">自訂</option></select></label>
+    <div class="rtab" id="rTab" role="table" aria-label="設計規則"></div>
+    <div class="btns rbtns"><button type="button" id="rExp">匯出 JSON</button><button type="button" id="rImp">匯入 JSON</button><button type="button" id="rReset">恢復預設</button><input type="file" id="rFile" accept=".json,application/json" hidden></div>
+    <p class="note" id="rNote"></p>
+  </details>
   <details class="grp" open data-g="接線"><summary>接線</summary>
     <label class="row"><span>接線方式<button type="button" class="info" data-info="cnMode" aria-label="接線方式 說明">i</button></span><select id="cnMode"><option value="Y">Y 接</option><option value="D">Δ 接</option></select><span></span></label>
     <label class="row"><span>起繞點<button type="button" class="info" data-info="cnZone" aria-label="起繞點 說明">i</button></span><select id="cnZone"><option value="outer">外側</option><option value="inner">內側</option></select><span></span></label>
@@ -474,7 +490,7 @@ main,aside{overflow-y:auto;min-height:0}
 
 <div id="infoPop" class="infop" role="dialog" aria-modal="false" hidden><div class="ih"><b id="infoT"></b><button type="button" id="infoX" aria-label="關閉">✕</button></div><div id="infoB" class="ib"></div></div>
 </div>
-<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.21</footer>
+<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.23</footer>
 <script>
 // ===== PCB 定子繞組產生器：核心計算（單位：mm、Ω、T、N·m） =====
 const TAU = Math.PI * 2;
@@ -745,14 +761,14 @@ function buildCored(p) {
   drc.push({ ok: we >= p.wmin && wi >= p.wmin, msg: `端部導體寬 外 ${we.toFixed(3)} / 內 ${wi.toFixed(3)} mm` });
   const pad = p.drill + 2 * p.ring;
   drc.push({ ok: pad <= Math.min(ws, wi) + p.s, msg: `層間過孔焊盤 ${pad.toFixed(2)} mm 位於最內圈角落（可用 ${(Math.min(ws, wi) + p.s).toFixed(2)} mm）` });
-  drc.push({ ok: wToothIn > 2 * p.coreRr + 0.5, msg: `齒最窄處（Ri）寬 ${wToothIn.toFixed(2)} mm，銑刀圓角 R${p.coreRr}` });
+  drc.push({ ok: wToothIn > 2 * p.coreRr + p.rules.toothMargin, msg: `齒最窄處（Ri）寬 ${wToothIn.toFixed(2)} mm，銑刀圓角 R${p.coreRr}` });
   { // 齒截面積的可行範圍：槽寬至少要放下兩側線圈；齒最窄處至少 2×圓角＋0.5 mm
-    const H = p.Ro - p.Ri, Asec = Math.PI * (p.Ro * p.Ro - p.Ri * p.Ri) / Q, bsMin = 2 * (G.clr + N * p.wmin + (N - 1) * p.s) + p.s, bsMax = p.Ri * TAU / Q - (2 * p.coreRr + 0.5);
+    const H = p.Ro - p.Ri, Asec = Math.PI * (p.Ro * p.Ro - p.Ri * p.Ri) / Q, bsMin = 2 * (G.clr + N * p.wmin + (N - 1) * p.s) + p.s, bsMax = p.Ri * TAU / Q - (2 * p.coreRr + p.rules.toothMargin);
     const Amax = Asec - bsMin * H, Amin = Math.max(0, Asec - bsMax * H);
     const tgt = p.coreMode === 'area' ? `（設定 ${p.coreA} mm²）` : '';
     drc.push({ ok: G.At >= Amin - 1e-6 && G.At <= Amax + 1e-6, msg: `齒截面積 ${G.At.toFixed(1)} mm²${tgt}・等效齒寬比 ${G.kt.toFixed(3)}；可行範圍約 ${Amin.toFixed(0)}～${Amax.toFixed(0)} mm²（每邊 ${N} 條）` });
   }
-  drc.push({ ok: Bt <= 1.6, msg: `齒部磁通密度估計 ${Bt.toFixed(2)} T（SMC 建議 ≤ 1.6 T）` });
+  drc.push({ ok: Bt <= p.rules.BtMax, msg: `齒部磁通密度估計 ${Bt.toFixed(2)} T（上限 ${p.rules.BtMax} T）` });
   notes.push(`${Q} 槽 ${2 * p.P} 極，每相 ${nA} 個線圈，每線圈每層 ${N} 圈；齒截面積 ${G.At.toFixed(1)} mm²（齒寬比 ${G.kt.toFixed(2)}），槽寬 ${G.bs.toFixed(2)} mm`);
   const chain = traces.filter(tr => tr.coil === 0).map(tr => ({ tr }));
   return { name: '鐵芯齒線圈（齒位挖空）', key: 'cored', traces, vias, rep, S, cnt: 1, drc, notes, layersPerSet: 2, chain,
@@ -1092,9 +1108,9 @@ function buildPole(p) {
   const traces = [], vias = [], legs = [], exts = [];
   let S = [0, 0];
   for (let i = 0; i < L; i++) {
-    const ph = i % 3, off = ph * (2 * Math.PI / 3) / P;
+    const grp = Math.floor(i / 2), ph = grp % 3, off = ph * (2 * Math.PI / 3) / P;   // 每相佔相鄰兩層：偶數層往內繞、奇數層往外繞
     for (let c = 0; c < cpl; c++) {
-      const tc = c * (alt ? 2 : 1) * Math.PI / P + Math.PI / (2 * P) + off, dir = !alt && c % 2 ? -1 : 1, coil = i * 1000 + c;
+      const tc = c * (alt ? 2 : 1) * Math.PI / P + Math.PI / (2 * P) + off, dir = !alt && c % 2 ? -1 : 1, coil = grp * 1000 + c;
       for (let k = 0; k < N; k++) {
         const phi = Phi - (k + 0.5) * delta, j = N - 1 - k;
         const rOA = p.Ro + (j + 0.5) * pOut, rIA = p.Ri - (j + 0.5) * pIn;
@@ -1112,15 +1128,14 @@ function buildPole(p) {
         traces.push(mkTrace(ao, ao.map(() => pOut - p.s), { layer: i, ph, kind: 'outer', coil }));
         traces.push(mkTrace(ai, ai.map(() => pIn - p.s), { layer: i, ph, kind: 'inner', coil }));
       }
-      const to = i + 3 < L ? i + 3 : (i - 3 >= 0 ? i - 3 : i);
-      vias.push({ r: (p.Ri + p.Ro) / 2, t: tc, from: i, to, coil, center: true, ph });
+      if (i % 2 === 0 && i + 1 < L) vias.push({ r: (p.Ri + p.Ro) / 2, t: tc, from: i, to: i + 1, coil, center: true, ph });   // 線圈中心：只連到同相的下一層
     }
   }
   if (p.wmode === 'const') applyConst(legs.concat(exts));
   let Rc = 0; traces.filter(t => t.coil === 0).forEach(t => { Rc += traceR(t, p); });
-  const Rv = viaRes(p, 3);
+  const Rv = viaRes(p, 1);
   const nA = Math.ceil(L / 3) - (L % 3 === 0 ? 0 : 0);
-  let layersA = 0; for (let i = 0; i < L; i++) if (i % 3 === 0) layersA++;
+  let layersA = 0; for (let i = 0; i < L; i++) if (Math.floor(i / 2) % 3 === 0) layersA++;
   const nCond = layersA * cpl * 2 * N;
   const rep = { active: 0, outer: 0, inner: 0, via: Rv / (2 * N) };
   traces.filter(t => t.coil === 0).forEach(t => { rep[t.kind] += traceR(t, p) / (2 * N); });
@@ -1130,10 +1145,10 @@ function buildPole(p) {
   drc.push({ ok: wAct >= p.wmin, msg: `有效邊與延伸段最窄 ${wAct.toFixed(3)} mm（下限 ${p.wmin}）` });
   drc.push({ ok: pIn - p.s >= p.wmin, msg: `內圈弧寬 ${(pIn - p.s).toFixed(3)} mm，嵌套 ${N} 層` });
   drc.push({ ok: pOut - p.s >= p.wmin, msg: `外圈弧寬 ${(pOut - p.s).toFixed(3)} mm，嵌套 ${N} 層` });
-  notes.push(`每層只放一相，${alt ? '隔極' : '每極'}一個線圈（每層 ${cpl} 個），每線圈 ${N} 匝；A 相佔 ${layersA} 層`);
+  notes.push(`每相佔相鄰兩層（往內繞＋往外繞，中心以過孔相接），${alt ? '隔極' : '每極'}一個線圈（每層 ${cpl} 個），每線圈每層 ${N} 匝；A 相佔 ${layersA} 層`);
   const chain = traces.filter(t => t.coil === 0).map(tr => ({ tr })).concat([{ via: vias[0] }]);
-  return { name: '每極線圈（每相獨立層）', key: 'pole', traces, vias, rep, S, cnt: 1, drc, notes, layersPerSet: 0, chain,
-    direct: { R: layersA * cpl * (Rc + Rv), cond: nCond }, widths: { act: wAct, endI: pIn - p.s, endO: pOut - p.s } };
+  return { name: '每極線圈（每相兩層）', key: 'pole', traces, vias, rep, S, cnt: 1, drc, notes, layersPerSet: 0, chain,
+    direct: { R: Math.max(1, layersA / 2) * cpl * (Rc + Rv), cond: nCond }, widths: { act: wAct, endI: pIn - p.s, endO: pOut - p.s } };
 }
 
 // ---------- 接線區：同相線圈串接、Y/Δ 端點、出線焊盤 ----------
@@ -1161,7 +1176,7 @@ function coilEnds(p, key) {
 }
 function buildConn(p, g) {
   const drc = [], conn = [], cvias = [], pads = [];
-  const outer = p.cnZone !== 'inner', W = p.cnW, gap = 0.3, padR = p.cnPad / 2;
+  const outer = p.cnZone !== 'inner', W = p.cnW, padR = p.cnPad / 2, gap = Math.max(0.3, (p.drill + 2 * p.ring) / 2 + p.s + 0.02);   // 繞組端的過孔可能落在邊界上
   const { ends, side, rT } = coilEnds(p, g.key);
   const multi = ends[0].length > 1;
   const linkTracks = multi ? 3 : 0, termTracks = p.cnMode === 'Y' ? 1 : 3, nT = linkTracks + termTracks;
@@ -1268,21 +1283,99 @@ function postVias(p, g) {
   if (through) {
     drc.push({ ok: !merged, msg: merged ? '各層組的過孔位置重疊，通孔會把層組並聯（改用盲埋孔，或讓各組過孔錯開）' : '通孔不會連接到其他層組' });
     drc.push({ ok: hits === 0, msg: hits ? `${hits} 個通孔穿過其他層的銅箔` : '通孔未穿過其他層銅箔' });
-    drc.push({ ok: p.tb / p.drill <= 10, msg: `通孔縱橫比 ${(p.tb / p.drill).toFixed(1)}（板厚 ÷ 孔徑，需 ≤ 10）` });
+    drc.push({ ok: p.tb / p.drill <= p.rules.arThru, msg: `通孔縱橫比 ${(p.tb / p.drill).toFixed(1)}（板厚 ÷ 孔徑，需 ≤ ${p.rules.arThru}）` });
   } else {
     const h = p.tb / Math.max(1, L - 1), maxSpan = Math.max(1, ...all.map(v => Math.max(...v.phys.map(([a, b]) => b - a))));
     if (kinds.blind + kinds.buried) {
-      if (p.viaTech === 'laser') drc.push({ ok: h / p.ld <= 1, msg: `雷射微盲孔縱橫比 ${(h / p.ld).toFixed(2)}（介電層厚 ${h.toFixed(3)} mm ÷ 孔徑，需 ≤ 1）` });
-      else drc.push({ ok: maxSpan * h / p.drill <= 8, msg: `壓合盲埋孔縱橫比 ${(maxSpan * h / p.drill).toFixed(1)}（孔深 ÷ 孔徑，需 ≤ 8）` });
+      if (p.viaTech === 'laser') drc.push({ ok: h / p.ld <= p.rules.arLaser, msg: `雷射微盲孔縱橫比 ${(h / p.ld).toFixed(2)}（介電層厚 ${h.toFixed(3)} mm ÷ 孔徑，需 ≤ ${p.rules.arLaser}）` });
+      else drc.push({ ok: maxSpan * h / p.drill <= p.rules.arSeq, msg: `壓合盲埋孔縱橫比 ${(maxSpan * h / p.drill).toFixed(1)}（孔深 ÷ 孔徑，需 ≤ ${p.rules.arSeq}）` });
     }
-    if (kinds.through) drc.push({ ok: p.tb / p.drill <= 10, msg: `通孔縱橫比 ${(p.tb / p.drill).toFixed(1)}（需 ≤ 10）` });
+    if (kinds.through) drc.push({ ok: p.tb / p.drill <= p.rules.arThru, msg: `通孔縱橫比 ${(p.tb / p.drill).toFixed(1)}（需 ≤ ${p.rules.arThru}）` });
   }
-  const rec = 0.05 + 0.05 * Math.max(p.ozO, p.ozI);
+  const rec = p.rules.ozA + p.rules.ozB * Math.max(p.ozO, p.ozI);
   drc.push({ ok: p.s >= rec - 1e-9 && p.wmin >= rec - 1e-9, msg: `銅厚 ${Math.max(p.ozO, p.ozI)} oz 建議最小線寬／線距 ≥ ${rec.toFixed(2)} mm` });
   return { drc, kinds, removed, viaCount };
 }
 
 const BUILDERS = { cored: buildCored, spiral: buildSpiral, pole: buildPole, dist2: p => buildDist2(p, false), lap: p => buildDist2(p, true), rhombic: p => buildRhombic(p, false), logsp: p => buildRhombic(p, true), stair: buildStair };
+
+// ---------- 設計規則 ----------
+const RULE_DEFAULTS = { arThru: 10, arSeq: 8, arLaser: 1, ozA: 0.05, ozB: 0.05, padClr: 0.15, cutClr: 0.2, Jmax: 20, BtMax: 1.6, toothMargin: 0.5, edge: 0.5, sev: {} };
+const RULE_IDS = ['width', 'viaPitch', 'padClr', 'cross', 'thruHit', 'arThru', 'arSeq', 'arLaser', 'ozRec', 'J', 'cutClr', 'toothB', 'tooth', 'layers', 'geom'];
+const RULE_SEV0 = { ozRec: 'warn', J: 'warn' };
+function ruleOf(msg) {
+  const T = [[/縱橫比/.test(msg) && /通孔/.test(msg) && !/盲/.test(msg), 'arThru'], [/壓合盲埋孔縱橫比/.test(msg), 'arSeq'], [/雷射微盲孔縱橫比/.test(msg), 'arLaser'],
+    [/建議最小線寬/.test(msg), 'ozRec'], [/電流密度/.test(msg), 'J'], [/焊盤到/.test(msg), 'padClr'], [/挖空/.test(msg) && /銅/.test(msg), 'cutClr'],
+    [/齒部磁通密度/.test(msg), 'toothB'], [/齒最窄處|齒截面積/.test(msg), 'tooth'], [/穿過其他層|並聯|層組/.test(msg), 'thruHit'], [/交叉/.test(msg), 'cross'],
+    [/過孔間距|過孔中心|過孔焊盤/.test(msg), 'viaPitch'], [/層數/.test(msg), 'layers'], [/最窄|弧寬|線寬|軌寬|導體寬/.test(msg), 'width']];
+  const hit = T.find(x => x[0]); return hit ? hit[1] : 'geom';
+}
+function bboxOf(P) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; P.forEach(([x, y]) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }); return [x0, y0, x1, y1]; }
+function extraDRC(p, g, Ipk) { // 焊盤到線、銅到挖空、電流密度
+  const out = [], L = p.L, R = p.rules, all = g.traces.concat(g.cn.conn);
+  const info = all.map(tr => { const P = tr.pts.map(q => cart(q.r, q.t)), wm = Math.max(...tr.w) / 2; const b = bboxOf(P); return { tr, P, b: [b[0] - wm, b[1] - wm, b[2] + wm, b[3] + wm], ls: tagLayers(tr.layer, g, L) }; });
+  const near = (x, y, r, I) => x > I.b[0] - r && x < I.b[2] + r && y > I.b[1] - r && y < I.b[3] + r;
+  // 焊盤（過孔環、出線焊盤）到其他網路的銅
+  let worst = Infinity;
+  const check = (x, y, pr, layers, ph, coil) => {
+    info.forEach(I => {
+      if (!near(x, y, pr + R.padClr + 0.05, I)) return;
+      if (!I.ls.some(l => layers.has(l))) return;
+      if (I.tr.ph === ph && (coil == null || I.tr.coil == null || I.tr.coil === coil)) return;   // 同一網路
+      if (I.tr.net === 'neutral' && ph == null) return;
+      const a = I.P[0], b = I.P[I.P.length - 1];
+      if (Math.hypot(a[0] - x, a[1] - y) < pr || Math.hypot(b[0] - x, b[1] - y) < pr) return; // 接在這個焊盤上
+      const d = distToTrace(x, y, I.tr) - pr; if (d < worst) worst = d;
+    });
+  };
+  g.vias.concat(g.cn.cvias).forEach(v => { const c = cart(v.r, v.t), ls = new Set(); (v.phys || viaLogical(v, L)).forEach(([a, b]) => { for (let l = a; l <= b; l++) ls.add(l); });
+    const laser = p.viaTech === 'laser' && !(v.kind === 'through'); check(c[0], c[1], ((laser ? p.ld : p.drill) + 2 * p.ring) / 2, ls, v.ph, v.coil); });
+  const allL = new Set(Array.from({ length: L }, (_, i) => i));
+  g.cn.pads.forEach(pd => { const c = cart(pd.r, pd.t); check(c[0], c[1], p.cnPad / 2, allL, pd.ph, null); });
+  if (Number.isFinite(worst)) out.push({ ok: worst >= R.padClr - 1e-6, msg: `焊盤到其他網路銅箔最小 ${worst.toFixed(3)} mm（需 ≥ ${R.padClr}）`, rule: 'padClr' });
+  // 銅到鐵芯挖空
+  if (g.teeth) {
+    let dmin = Infinity;
+    g.teeth.forEach(T => { const tb = bboxOf(T.poly); info.forEach(I => { if (I.b[2] < tb[0] - 1 || I.b[0] > tb[2] + 1 || I.b[3] < tb[1] - 1 || I.b[1] > tb[3] + 1) return;
+      T.poly.forEach(([x, y], k) => { if (k % 2) return; const d = distToTrace(x, y, I.tr); if (d < dmin) dmin = d; }); }); });
+    out.push({ ok: dmin >= R.cutClr - 1e-6, msg: `銅箔到鐵芯挖空最小 ${dmin.toFixed(3)} mm（需 ≥ ${R.cutClr}）`, rule: 'cutClr' });
+  }
+  // 電流密度（目標轉矩下的相電流，最窄導體截面）
+  const et = p.ef > 0 ? p.t / p.ef : 0, wEff = Math.max(1e-4, Math.min(...g.traces.map(tr => Math.min(...tr.w))) - et);
+  const J = (Ipk / Math.SQRT2 / p.a) / (wEff * p.t);
+  out.push({ ok: J <= R.Jmax, msg: `電流密度 ${J.toFixed(1)} A/mm² rms（目標轉矩下，最窄導體 ${wEff.toFixed(3)} mm × ${(p.t * 1000).toFixed(0)} µm，上限 ${R.Jmax}）`, rule: 'J' });
+  return out;
+}
+function neckDown(p, g) { // 走線經過其他網路的焊盤時局部縮窄（保持 焊盤到銅 ≥ 規則值，最窄不低於最小線寬）
+  const L = p.L, R = p.rules, pads = []; let n = 0;
+  g.vias.concat(g.cn.cvias).forEach(v => { const c = cart(v.r, v.t), ls = new Set(); (v.phys || viaLogical(v, L)).forEach(([a, b]) => { for (let l = a; l <= b; l++) ls.add(l); });
+    const laser = p.viaTech === 'laser' && v.kind !== 'through'; pads.push({ x: c[0], y: c[1], pr: ((laser ? p.ld : p.drill) + 2 * p.ring) / 2, ls, ph: v.ph, coil: v.coil }); });
+  g.cn.pads.forEach(pd => { const c = cart(pd.r, pd.t); pads.push({ x: c[0], y: c[1], pr: p.cnPad / 2, ls: null, ph: pd.ph, coil: null }); });
+  g.traces.concat(g.cn.conn).forEach(tr => {
+    const ls = tagLayers(tr.layer, g, L), P = tr.pts.map(q => cart(q.r, q.t)), b = bboxOf(P), m = Math.max(...tr.w) / 2 + R.padClr;
+    let hit = false;
+    pads.forEach(o => {
+      if (o.x < b[0] - o.pr - m || o.x > b[2] + o.pr + m || o.y < b[1] - o.pr - m || o.y > b[3] + o.pr + m) return;
+      if (o.ls && !ls.some(l => o.ls.has(l))) return;
+      if (tr.ph === o.ph && (o.coil == null || tr.coil == null || tr.coil === o.coil)) return;
+      if (tr.net === 'neutral' && o.ph == null) return;
+      const a = P[0], e = P[P.length - 1]; if (Math.hypot(a[0] - o.x, a[1] - o.y) < o.pr || Math.hypot(e[0] - o.x, e[1] - o.y) < o.pr) return;
+      for (let k = 1; k < P.length; k++) {
+        const [ax, ay] = P[k - 1], [bx, by] = P[k], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
+        const u = Math.max(0, Math.min(1, ((o.x - ax) * dx + (o.y - ay) * dy) / L2)), d = Math.hypot(o.x - ax - u * dx, o.y - ay - u * dy);
+        const allow = 2 * (d - o.pr - R.padClr);
+        if ((tr.w[k - 1] + tr.w[k]) / 2 > allow + 1e-9) { const w = Math.max(p.wmin, allow); tr.w[k - 1] = Math.min(tr.w[k - 1], w); tr.w[k] = Math.min(tr.w[k], w); hit = true; }
+      }
+    });
+    if (hit) n++;
+  });
+  return n;
+}
+function applySeverity(p, drc) {
+  const sev = Object.assign({}, RULE_SEV0, p.rules.sev || {});
+  return drc.flatMap(d => { const id = d.rule || ruleOf(d.msg), lv = sev[id] || 'error'; if (lv === 'off') return [];
+    return [Object.assign({}, d, { rule: id, warn: !d.ok && lv === 'warn', ok: d.ok || lv === 'warn' })]; });
+}
 
 // ---------- 繞線圈數（每相串聯匝數）換算 ----------
 function resolveTurns(p, key) {
@@ -1299,7 +1392,7 @@ function resolveTurns(p, key) {
     const Nph = unit * (k - 0.5), near = [k - 1, k, k + 1].filter(x => x >= 1).map(x => unit * (x - 0.5));
     return { p: r, Nph, knob, unit, near };
   } else if (key === 'pole') {
-    let lA = 0; for (let i = 0; i < p.L; i++) if (i % 3 === 0) lA++;
+    let lA = 0; for (let i = 0; i < p.L; i++) if (Math.floor(i / 2) % 3 === 0) lA++;
     const cpl = p.poleAlt === 1 ? p.P : 2 * p.P;
     unit = lA * cpl / a; k = Math.max(1, Math.round(T / unit)); r.Nt = k; knob = `每線圈每層 ${k} 匝`;
   } else if (key === 'stair' && p.stMode === 'diag') {
@@ -1319,10 +1412,12 @@ function resolveTurns(p, key) {
 }
 
 function evaluate(p0, key) {
+  p0 = Object.assign({}, p0, { rules: Object.assign({}, RULE_DEFAULTS, p0.rules || {}) });
   const rt = resolveTurns(p0, key), p = rt.p;
   const g = BUILDERS[key](p);
   const cn = buildConn(p, g); g.cn = cn; g.drc = g.drc.concat(cn.drc);
   const pv = postVias(p, g); g.viaInfo = pv; g.drc = g.drc.concat(pv.drc);
+  const necked = neckDown(p, g); if (necked) g.drc.push({ ok: true, msg: `焊盤避讓：${necked} 段走線在其他網路焊盤附近局部縮窄`, rule: 'padClr' });
   const rc = g.rep.active + g.rep.outer + g.rep.inner + g.rep.via;
   let Ns, Rph, kwks, Ke;
   if (g.direct) {
@@ -1344,10 +1439,11 @@ function evaluate(p0, key) {
   const share = {}; ['active', 'outer', 'inner', 'via'].forEach(k => share[k] = g.rep[k] / rc);
   const Y = p.cnMode === 'Y';
   const RLL = Y ? 2 * Rph : 2 * Rph / 3, KeLL = Y ? Math.sqrt(3) * Ke : Ke;
+  g.drc = applySeverity(p, g.drc.concat(extraDRC(p, g, Ipk)));
   return Object.assign(g, { Nph: rt.Nph, knob: rt.knob, near: rt.near, unit: rt.unit, Ntarget: p0.Nph, rc, Ns, Rph, Rwind, Rconn: cn.RA, RLL, KeLL, kwks, Ke, Kt, Km, Ipk, Pcu, Vdrop, share, pass: g.drc.every(d => d.ok) });
 }
 
-if (typeof module !== 'undefined') module.exports = { evaluate, BUILDERS, rhoCu, cart };
+if (typeof module !== 'undefined') module.exports = { RULE_DEFAULTS, ruleOf, evaluate, BUILDERS, rhoCu, cart };
 
 </script>
 <script>
@@ -1360,7 +1456,8 @@ const KCOL = {active:'#d98a3a', outer:'#7a8f86', inner:'#c2361b', via:'#3d4a44'}
 const KNAME = {active:'有效邊', outer:'外圈端部', inner:'內圈端部', via:'過孔'};
 const PHEX = ['#ff6b5a','#62d38f','#5aa8ff'];
 const KEYS = ['spiral','cored','pole','dist2','lap','rhombic','logsp','stair'];
-const ST0 = {cutR:null, Qc:12, qd:3, stN:4, pa:0, topo:'dist2', wmode:'taper', layer:'top', layerS:'all', az:-35, el:28, explode:9, cutR:null, solo:null};
+const RULES0 = () => ({preset: 'std', v: Object.assign({}, RULE_DEFAULTS, {sev: undefined}), sev: {}});
+const ST0 = {rules: null, cutR:null, Qc:12, qd:3, stN:4, pa:0, topo:'dist2', wmode:'taper', layer:'top', layerS:'all', az:-35, el:28, explode:9, cutR:null, solo:null};
 const ST = Object.assign({}, ST0);
 const VZ = {}, XZ = {}, BASE = {};
 let last = null, results = null, params = null;
@@ -1403,7 +1500,7 @@ function readP(){
   p.P = Math.max(1, Math.round(+$('poles').value / 2)); p.Qs = ST.Qc; p.q = ST.qd; p.n = ST.qd; p.Nt = 1;
   const tO = 0.035 * p.ozO, tI = 0.035 * p.ozI, nO = Math.min(2, p.L), nI = Math.max(0, p.L - 2);
   p.t = p.L / (nO / tO + nI / tI);                     // 各層串聯：取調和平均厚度
-  p.coreMode = $('coreMode').value; p.viaTech = $('viaTech').value; p.viaFill = $('viaFill').value; p.stMode = $('stMode').value; p.cnMode = $('cnMode').value; p.cnZone = $('cnZone').value; p.wmode = ST.wmode;
+  p.coreMode = $('coreMode').value; if (!ST.rules) ST.rules = RULES0(); p.rules = Object.assign({}, ST.rules.v, {sev: ST.rules.sev}); p.viaTech = $('viaTech').value; p.viaFill = $('viaFill').value; p.stMode = $('stMode').value; p.cnMode = $('cnMode').value; p.cnZone = $('cnZone').value; p.wmode = ST.wmode;
   return p;
 }
 const fmt = (v, d) => Number.isFinite(v) ? v.toFixed(d) : '–';
@@ -1811,14 +1908,14 @@ function drawRead(){
   NOW.Km = r.Km; const dk = delta('Km', r.Km, 1);
   $('rkm').innerHTML = `${fmt(r.Km, 4)}<small>N·m/√W</small>${dk[0].replace('<em', '<em')}`;
   const tOk = Math.abs(r.Nph - r.Ntarget) < 0.5;
-  const kv = [['每相串聯匝數・' + r.knob, (tOk ? '' : '目標 ' + r.Ntarget + ' → ') + fmt(r.Nph, r.Nph % 1 ? 1 : 0) + ' 匝', 'wide' + (tOk ? '' : ' bad'), 'N', r.Nph, 0], ['相電阻', fmt(r.Rph,3)+' Ω', '', 'R', r.Rph, -1], ['端子間電阻（' + (params.cnMode === 'Y' ? 'Y' : 'Δ') + '）', fmt(r.RLL,3)+' Ω', '', 'RLL', r.RLL, -1], ['線電壓常數', fmt(r.KeLL*1000*Math.PI/30, 2)+' V/krpm', '', 'Ke', r.KeLL, 0], ['Kt', fmt(r.Kt*1000,2)+' mN·m/A', '', 'Kt', r.Kt, 0], ['kw·ks', fmt(r.kwks,3), '', 'kw', r.kwks, 1], ['銅損 @ 目標轉矩', fmt(r.Pcu,2)+' W', '', 'Pcu', r.Pcu, -1], ['IR 壓降峰值', fmt(r.Vdrop,2)+' V', '', 'V', r.Vdrop, -1], ...(r.skew ? [['疊層斜極係數（基波／5 次／7 次）', `${r.skew.ks.toFixed(3)}／${r.skew.k5.toFixed(2)}／${r.skew.k7.toFixed(2)}`, 'wide', 'sk', r.skew.ks, 0]] : []), ['過孔（盲／埋／通）', `${r.viaInfo.kinds.blind}／${r.viaInfo.kinds.buried}／${r.viaInfo.kinds.through}`, '', 'vc', r.viaInfo.viaCount, -1], ['設計規則', nb ? nb+' 項未通過' : '全部通過', nb ? 'bad' : '', 'nb', nb, -1]];
+  const kv = [['每相串聯匝數・' + r.knob, (tOk ? '' : '目標 ' + r.Ntarget + ' → ') + fmt(r.Nph, r.Nph % 1 ? 1 : 0) + ' 匝', 'wide' + (tOk ? '' : ' bad'), 'N', r.Nph, 0], ['相電阻', fmt(r.Rph,3)+' Ω', '', 'R', r.Rph, -1], ['端子間電阻（' + (params.cnMode === 'Y' ? 'Y' : 'Δ') + '）', fmt(r.RLL,3)+' Ω', '', 'RLL', r.RLL, -1], ['線電壓常數', fmt(r.KeLL*1000*Math.PI/30, 2)+' V/krpm', '', 'Ke', r.KeLL, 0], ['Kt', fmt(r.Kt*1000,2)+' mN·m/A', '', 'Kt', r.Kt, 0], ['kw·ks', fmt(r.kwks,3), '', 'kw', r.kwks, 1], ['銅損 @ 目標轉矩', fmt(r.Pcu,2)+' W', '', 'Pcu', r.Pcu, -1], ['IR 壓降峰值', fmt(r.Vdrop,2)+' V', '', 'V', r.Vdrop, -1], ...(r.skew ? [['疊層斜極係數（基波／5 次／7 次）', `${r.skew.ks.toFixed(3)}／${r.skew.k5.toFixed(2)}／${r.skew.k7.toFixed(2)}`, 'wide', 'sk', r.skew.ks, 0]] : []), ['過孔（盲／埋／通）', `${r.viaInfo.kinds.blind}／${r.viaInfo.kinds.buried}／${r.viaInfo.kinds.through}`, '', 'vc', r.viaInfo.viaCount, -1], ['設計規則', nb ? nb+' 項未通過' : (r.drc.some(d => d.warn) ? `通過（${r.drc.filter(d => d.warn).length} 項警告）` : '全部通過'), nb ? 'bad' : '', 'nb', nb, -1]];
   kv.forEach(x => NOW[x[3]] = x[4]);
   $('rkv').innerHTML = kv.map(([a,b,c,key,v,bt]) => { const [dl] = key === 'nb' ? [''] : delta(key, v, bt); const ch = CUR && CUR[key] !== v; return `<div class="${c||''}${ch ? ' chg' : ''}"><b>${b}</b><span>${a}${dl}</span></div>`; }).join('');
   CUR = NOW;
   $('rfail').textContent = nb ? '未通過：' + r.drc.filter(d => !d.ok).map(d => d.msg).join('；') : '';
   $('rbar').innerHTML = bar(r.share);
   $('rkeys').innerHTML = ['active','outer','inner','via'].map(k => `<span><i style="background:${KCOL[k]}"></i>${KNAME[k]} ${(r.share[k]*100).toFixed(0)}%</span>`).join('');
-  $('rdrc').innerHTML = r.drc.map(d => `<li class="${d.ok?'ok':'bad'}">${d.msg}</li>`).join('');
+  $('rdrc').innerHTML = r.drc.map(d => `<li class="${d.warn ? 'warn' : d.ok ? 'ok' : 'bad'}">${d.msg}</li>`).join('');
 }
 function drawNear(){
   const r = last, f = v => +(+v).toFixed(1);
@@ -2230,8 +2327,72 @@ return {open, close};
 
 $('arBtn').addEventListener('click', () => { if (!last || !params) return; const r = last; AR.open(Object.assign({}, params), ST.topo, `${r.name}・${params.P * 2} 極・${params.L} 層・每相 ${r.Nph} 匝・${params.cnMode === 'Y' ? 'Y' : 'Δ'} 接`); });
 
+
+/* ---------- 設計規則面板 ---------- */
+const PRESETS = {
+  std: {name: '一般量產', proc: {wmin: 0.15, s: 0.15, drill: 0.3, ring: 0.1, ld: 0.1}, v: {arThru: 10, arSeq: 8, arLaser: 1, padClr: 0.15, cutClr: 0.3, edge: 0.5}},
+  adv: {name: '進階', proc: {wmin: 0.1, s: 0.1, drill: 0.2, ring: 0.075, ld: 0.1}, v: {arThru: 12, arSeq: 10, arLaser: 1, padClr: 0.1, cutClr: 0.2, edge: 0.3}},
+  hdi: {name: 'HDI', proc: {wmin: 0.075, s: 0.075, drill: 0.15, ring: 0.075, ld: 0.075}, v: {arThru: 12, arSeq: 10, arLaser: 1, padClr: 0.075, cutClr: 0.2, edge: 0.25}}
+};
+const RULE_UI = [  // [id, 名稱, [[鍵, 前綴, 單位, 步進]], 無輸入時的說明, 不分等級]
+  ['width', '最小線寬', [], () => `＝ ${$('wmin').value} mm（製程）`],
+  ['viaPitch', '過孔中心距', [], () => '≥ 焊盤徑＋線距'],
+  ['padClr', '焊盤到他網路銅箔', [['padClr', '≥', 'mm', 0.01]]],
+  ['cross', '同層走線交叉', [], () => '不可交叉'],
+  ['thruHit', '通孔碰到他層銅箔', [], () => '不可碰觸'],
+  ['arThru', '通孔深寬比', [['arThru', '≤', '', 0.5]]],
+  ['arSeq', '壓合盲埋孔深寬比', [['arSeq', '≤', '', 0.5]]],
+  ['arLaser', '雷射孔深寬比', [['arLaser', '≤', '', 0.1]]],
+  ['ozRec', '銅厚建議線寬／距', [['ozA', '', '+', 0.01], ['ozB', '', '×oz', 0.01]]],
+  ['J', '電流密度 rms', [['Jmax', '≤', 'A/mm²', 1]]],
+  ['cutClr', '銅箔到鐵芯挖空', [['cutClr', '≥', 'mm', 0.05]]],
+  ['toothB', '齒部磁通密度', [['BtMax', '≤', 'T', 0.05]]],
+  ['tooth', '齒最窄處裕度', [['toothMargin', '≥', 'mm', 0.1]]],
+  ['layers', '層數條件', [], () => '依繞法'],
+  ['geom', '其他幾何條件', [], () => '槽極配、端部空間'],
+  ['edge', '板外形邊距（CAD）', [['edge', '', 'mm', 0.05]], null, true]
+];
+const LV = [['error', '錯誤'], ['warn', '警告'], ['off', '不檢查']];
+function rulesUI(){
+  const R = ST.rules; let h = '<span class="rh">規則</span><span class="rh">門檻</span><span class="rh">等級</span>';
+  RULE_UI.forEach(([id, name, fields, txt, noSev]) => {
+    const lv = R.sev[id] || ({ozRec: 'warn', J: 'warn'})[id] || 'error';
+    h += `<span class="rn">${name}</span><span class="rv">` + (fields.length ? fields.map(([k, pre, u, st]) => `${pre ? `<em>${pre}</em>` : ''}<input type="number" data-rk="${k}" step="${st}" value="${R.v[k]}" aria-label="${name}">${u ? `<em>${u}</em>` : ''}`).join('') : `<em>${txt ? txt() : ''}</em>`) + '</span>';
+    h += noSev ? '<span></span>' : `<select data-rs="${id}" class="lv-${lv}" aria-label="${name} 等級">${LV.map(([v, t]) => `<option value="${v}"${v === lv ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  });
+  $('rTab').innerHTML = h; $('rPreset').value = R.preset;
+  $('rNote').textContent = R.preset === 'custom' ? '自訂規則。' : `「${PRESETS[R.preset].name}」為參考值，請以實際板廠的製程能力表為準。`;
+}
+function applyPreset(k){
+  const pr = PRESETS[k]; if (!pr) return;
+  Object.entries(pr.proc).forEach(([id, v]) => { $(id).value = v; });
+  Object.assign(ST.rules.v, pr.v); ST.rules.preset = k; rulesUI(); run();
+}
+$('rPreset').addEventListener('change', e => { if (e.target.value === 'custom'){ ST.rules.preset = 'custom'; rulesUI(); save(); } else applyPreset(e.target.value); });
+$('rTab').addEventListener('input', e => { const k = e.target.dataset.rk; if (!k) return; const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; ST.rules.v[k] = v; ST.rules.preset = 'custom'; $('rPreset').value = 'custom'; $('rNote').textContent = '自訂規則。'; run(); });
+$('rTab').addEventListener('change', e => { const id = e.target.dataset.rs; if (!id) return; ST.rules.sev[id] = e.target.value; e.target.className = 'lv-' + e.target.value; run(); });
+['wmin','s','drill','ring','ld'].forEach(id => $(id).addEventListener('input', () => { const pr = PRESETS[ST.rules.preset]; if (pr && +$(id).value !== pr.proc[id]){ ST.rules.preset = 'custom'; rulesUI(); } else if (id === 'wmin') rulesUI(); }));
+$('rReset').addEventListener('click', () => { ST.rules = RULES0(); applyPreset('std'); });
+$('rExp').addEventListener('click', async () => {
+  const proc = {}; ['wmin','s','drill','ring','ld'].forEach(id => proc[id] = +$(id).value);
+  const json = JSON.stringify({tool: 'PCB Winding Auto-Routing', kind: 'design-rules', preset: ST.rules.preset, process: proc, rules: ST.rules.v, severity: ST.rules.sev}, null, 2);
+  const blob = new Blob([json], {type: 'application/json'}), name = 'PCBWAR_設計規則.json', ns = await dlns();
+  if (ns){ try { await ns.save({filename: name, data: blob}); flash('已輸出 ' + name); } catch (e) { flash(e && e.code === 'declined' ? '已取消下載' : '無法下載：' + ((e && e.code) || e)); } return; }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); flash('已輸出 ' + name);
+});
+$('rImp').addEventListener('click', () => $('rFile').click());
+$('rFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!d || d.kind !== 'design-rules') throw new Error('不是設計規則檔');
+    Object.entries(d.process || {}).forEach(([id, v]) => { if (['wmin','s','drill','ring','ld'].includes(id) && Number.isFinite(+v)) $(id).value = +v; });
+    Object.entries(d.rules || {}).forEach(([k, v]) => { if (k in RULE_DEFAULTS && Number.isFinite(+v)) ST.rules.v[k] = +v; });
+    ST.rules.sev = {}; Object.entries(d.severity || {}).forEach(([k, v]) => { if (['error','warn','off'].includes(v)) ST.rules.sev[k] = v; });
+    ST.rules.preset = 'custom'; rulesUI(); run(); flash('已匯入 ' + f.name);
+  } catch (err) { flash('匯入失敗：' + err.message); }
+});
+
 /* ---------- 名詞說明 ---------- */
-const INFO = {"fam_conc": ["集中式繞法", "每個線圈只圍繞一個「齒距」範圍，線圈之間不重疊。\n・平面螺旋：三相線圈排在同一層，由外向內繞成螺旋，換層靠中心的過孔。槽極配需平衡，每極每相槽數 q 介於 1/4～1/2。\n・鐵芯齒線圈：每個線圈繞一支鐵芯齒，齒的位置在 PCB 上挖空，讓 SMC 或矽鋼齒穿過板子。磁通集中在齒內，每一圈都交鏈整個齒距的磁通。\n・每極線圈：每一層只放一相，每個磁極一個線圈（可選每極或隔極），三相分在不同層。\n優點是端部短、製作簡單；缺點是繞組因數較低，諧波較多。"], "fam_dist": ["分佈式繞法", "有效邊均勻分佈在整個圓周，每個線圈跨越約一個極距。端部用相鄰兩層的斜線連接，避免同層交叉。\n・波繞：沿圓周一路前進，繞完一圈再回到起點，串聯線圈最少換層。\n・疊繞：在同一個極對內來回疊繞後再前進到下一組。\n繞組因數高、反電勢接近正弦；代價是端部較長、需要較多過孔。"], "fam_skew": ["斜交式繞法", "上下兩層的導體以相反方向斜穿有效區，兩層交會處以過孔相接，有效邊本身就是端部的一部分，幾乎沒有不做功的端部弧線。\n・菱形：上下兩層皆為直線斜段。\n・等角螺線：導體為對數螺線，與半徑方向夾角固定，線寬可沿半徑自然漸寬。\n・階梯菱形：左段在上一層、右段在下一層，以盲孔逐層往下換層，可設定換層方式。\n斜交會使有效導體與磁力線不正交，需乘上斜極係數。"], "wmode": ["導體線寬", "決定導體沿半徑方向的線寬規則。\n・楔形（隨半徑漸寬）：讓相鄰導體之間保持固定的最小線距，外圈圓周較長，所以線寬隨半徑變寬，可多利用外圈銅面積、降低電阻。\n・等寬：整條導體用同一個線寬（取最窄處），外圈會留下較多空白。\n一般建議用楔形；等寬適合做比較或配合板廠限制。"], "stStep": ["間格角度／每層錯位角", "階梯菱形中，相鄰兩條斜段之間的電角度間距。\n・半個或整個菱形換層模式：它是同一層相鄰菱形的間距，數值越小，同一極距內可擺越多條導體，但線寬會變窄。\n・對角連續模式：它是每往下一層，整組圖形錯開的角度，也決定了疊層斜極的總角度。\n單位為電角度（°電），機械角 = 電角 ÷ 極對數。"], "stSpan": ["菱形跨距（半寬）", "一個菱形從左頂點到右頂點的一半寬度，以電角度表示，相當於線圈的節距。180°電 即為全節距（一個極距）；小於 180° 為短節距，可壓低 5、7 次諧波，但基波繞組因數也會下降。"], "stMode": ["換層方式", "階梯菱形導體換到下一層的時機。\n・每半個菱形換一層：走完一個斜段就經盲孔往下一層，換層最頻繁。\n・每個菱形換一層：一個完整菱形走完才換層。\n・對角連續（逐層錯位）：每一層的圖形整體錯開一格，導體沿對角方向一路往下走到底層，再從內圈回接線接回頂層。可形成疊層斜極，壓低齒槽諧波。"], "span": ["顯示範圍", "俯視圖和 3D 圖要畫出的範圍。\n・極對：只畫一個極對（兩個磁極）的扇區，圖形較清楚、運算較快。\n・整圈：畫出整片定子，可以看到完整的起繞點、結束點與接線區。"], "phf": ["顯示相別", "只顯示 A、B、C 其中一相的導體，或三相全部顯示。用來檢查單一相的路徑是否連續、有沒有和其他相交叉。"], "trace": ["追蹤一條導體", "開啟後，會把 A 相第一個線圈從起繞點到結束點的整條路徑以黑框標出，並在換層處標上順序號碼，起點與終點以綠色圓點及紅色方塊標示。配合「▶ 走線順序」可以動態播放走線過程。"], "Ro": ["有效區外徑 Ro", "磁鐵有效覆蓋區域的外半徑（mm）。導體在 Ri～Ro 之間切割磁力線產生轉矩，這一段稱為有效邊。通常取轉子磁鐵的外半徑。"], "Ri": ["有效區內徑 Ri", "磁鐵有效覆蓋區域的內半徑（mm）。Ri 到 Ro 之間是有效區；Ri 以內是內圈端部，用來連接導體或擺放過孔，不產生轉矩。軸向磁通馬達的最佳 Ri／Ro 一般約 0.55～0.65。"], "Re": ["板可用外緣", "繞組端部與外圈過孔可以使用的最大半徑（mm），即 Ro 以外的外圈端部區。接線區若設在外側，會再往外延伸一個「接線區寬度」。"], "Rb": ["內緣", "繞組可以使用的最小半徑（mm），通常是軸孔或軸承座的邊緣再加上安全距離。Rb 到 Ri 之間是內圈端部區。"], "poles": ["極數 2p", "轉子磁極的總數，等於極對數 p 的兩倍。極數決定電頻率：f = 轉速(rpm) × p ÷ 60。極數越多，每個線圈越窄，端部越短，但電頻率與鐵損（若有）也越高。"], "slots": ["槽數 Q", "無鐵芯定子沒有實體槽，這裡的「槽數」指每一層沿圓周排列的線圈邊（導體組）數量，用來套用傳統的槽極配與繞組因數計算。\n・集中式：可選平衡的槽極配，例如 12 槽 8 極、9 槽 8 極。\n・分佈式：Q = 6 × p × q，q 為每極每相槽數。\n・階梯菱形：代表每個線圈的菱形數；對角連續模式下改為每線圈的走線條數。\n槽數與繞線圈數連動。"], "Nph": ["繞線圈數（每相串聯）", "每一相從端子到中性點（或到另一端子）串聯經過的總匝數 Nph。反電勢常數 Ke 與 Nph 成正比，相電阻約與 Nph² 成正比。\n不同繞法能達到的匝數是離散的，輸入框下方會列出相近可達的匝數，可直接點選。"], "skewDeg": ["平行斜繞角", "讓有效邊整體向圓周方向傾斜的電角度，用於平面螺旋與分佈式繞法。斜繞可以降低齒槽轉矩與反電勢諧波，代價是基波繞組因數下降：斜極係數 ks = sin(ν·σ/2) ÷ (ν·σ/2)，σ 為斜繞電角度。"], "L": ["層數 L", "PCB 的銅層總數。層數越多，可串聯或並聯的導體越多，銅截面越大；但板厚固定時，每層介電層變薄、壓合與盲埋孔成本變高。雙層一組的繞法（波繞、疊繞、菱形）需要偶數層。鐵芯齒線圈也需要偶數層（外→內、內→外成對）。"], "tb": ["板厚", "PCB 成品總厚度（mm），包含所有銅層與介電層。板厚決定氣隙的一部分（磁鐵到磁鐵的距離），也決定過孔深寬比：深寬比 = 孔深 ÷ 孔徑，機械鑽孔一般需 ≤ 8～10，雷射微盲孔需 ≤ 1。"], "ozO": ["外層銅厚", "最上層與最下層的銅箔厚度，單位盎司（oz），1 oz ≈ 35 µm。外層通常會再電鍍加厚。銅越厚電阻越低，但最小線距也需要放寬，建議線距 ≈ 0.05 + 0.05 × oz（mm）。"], "ozI": ["內層銅厚", "內部各層的銅箔厚度（oz），1 oz ≈ 35 µm。內層不經電鍍加厚。工具以內外層銅厚的調和平均計算整體電阻。"], "ef": ["蝕刻因子", "蝕刻時銅箔向下蝕刻深度與側蝕量的比值，EF = 銅厚 ÷ 單側側蝕量。蝕刻後導體截面為梯形，有效線寬 w_eff = w − t ÷ EF（t 為銅厚）。EF 越大代表側蝕越少；一般板廠約 2～4，設為 0 表示不考慮側蝕。"], "s": ["最小線距", "同一層相鄰兩條導體之間的最小間隙（mm），由板廠製程能力與銅厚決定，也影響耐壓。楔形線寬模式下，每條導體的線寬 = 半徑 × 角間距 × sin(導體與半徑的夾角) − 線距。"], "wmin": ["最小線寬", "導體允許的最窄線寬（mm）。若繞法在最內圈算出的線寬小於此值，設計規則檢查會判定未通過。"], "drill": ["機械鑽孔徑", "以鑽頭加工的過孔孔徑（mm），用於通孔與壓合盲埋孔。孔徑越小越省空間，但深寬比要求越嚴，且單孔電阻越高。"], "ring": ["過孔環寬", "過孔孔壁外圍的銅環寬度（mm），也稱 annular ring。過孔焊盤直徑 = 鑽孔徑 + 2 × 環寬。環寬不足容易因鑽孔偏位而斷線。"], "viaRows": ["過孔錯排列數", "端部過孔排成幾排交錯排列。當同一個半徑上的過孔間距不足時，可改成 2 排以上互相錯開，讓過孔之間有足夠的間距，代價是端部區需要更寬。"], "plating": ["孔壁鍍銅", "過孔孔壁的電鍍銅厚度（mm），一般約 0.020～0.025 mm。未填孔時，過孔電阻由這層孔壁銅的截面決定：R = ρ × 孔深 ÷ (π × 孔徑 × 鍍銅厚)。"], "viaTech": ["過孔製程", "層與層之間的導通方式。\n・壓合盲埋孔：分次壓合、機械鑽孔，可做任意層之間的盲孔與埋孔，深寬比 ≤ 8。\n・通孔：只鑽貫穿全板的孔，成本最低，但孔會佔用所有層的位置，需檢查與其他層銅箔的碰撞，深寬比 ≤ 10。\n・雷射微盲孔：雷射燒孔，孔徑小，只能跨相鄰層，深寬比 ≤ 1。"], "ld": ["雷射孔徑", "雷射微盲孔的孔徑（mm），一般約 0.075～0.15 mm。只有在過孔製程選擇「雷射微盲孔」時使用。"], "viaFill": ["過孔填孔", "過孔內部是否以電鍍銅填滿。\n・不填：只有孔壁有銅，電阻較高。\n・電鍍填銅：孔內填滿銅，截面為整個圓，電阻大幅降低，散熱也較好，可在孔上疊孔，但成本較高。"], "cnMode": ["接線方式", "三相繞組的連接方式。\n・Y 接：三相的一端接在一起形成中性點，由一條中性匯流環連接；線間電阻 = 2 × 相電阻。\n・Δ 接：三相首尾相接成三角形，需要三條跨接線；線間電阻 = 2/3 × 相電阻，線間反電勢等於相反電勢。"], "cnZone": ["起繞點", "三相出線端子與匯流環所在的位置。\n・外側：接線區放在板外緣以外，焊盤容易引出，但會增加板子外徑。\n・內側：接線區放在內緣以內，板子較小，但空間較窄、需要較小的軸孔。"], "cnW": ["接線區寬度", "放置匯流環與引線的環狀區域徑向寬度（mm）。區域內要擺下中性環或跨接線、引線及焊盤，寬度不足時線寬會被壓縮，設計規則檢查會提示。"], "cnRing": ["匯流環層", "Y 接中性環或 Δ 接跨接線所在的銅層編號（第幾層）。最好選擇和引線不同的層，以免交叉。"], "cnLead": ["引線層", "三相出線從繞組拉到出線焊盤所走的銅層編號。與匯流環分在不同層，可以在同一區域內交錯而不短路。"], "cnPad": ["出線焊盤直徑", "三相端子（以及 Y 接中性點若需引出）的焊盤直徑（mm），用來焊接引線或插接端子。直徑越大越好焊，但接線區需要更寬。"], "Bpk": ["氣隙磁通密度峰值", "定子所在位置（氣隙中）的軸向磁通密度峰值（T），假設沿圓周呈正弦分佈。可由磁路模擬或高斯計量測取得。反電勢常數 Ke 與 Bpk 成正比。\n鐵芯齒線圈：指磁鐵在齒面上的氣隙磁通密度。有鐵芯時氣隙小很多，數值通常明顯高於無鐵芯設計，請用有鐵芯的磁路模擬或量測值。"], "T": ["銅溫", "計算電阻時使用的銅導體溫度（°C）。銅的電阻率隨溫度上升：ρ(T) = 1.724×10⁻⁸ × [1 + 0.00393 × (T − 20)] Ω·m，80°C 時約比 20°C 高 24%。"], "a": ["並聯支路數 a", "每一相內有幾條並聯的導通路徑。總導體數相同時，a 加倍會使每相串聯匝數減半、Ke 減半、相電阻約降為 1/4，適合低電壓、大電流的應用。\n本工具的「繞線圈數」是每條支路的串聯匝數；改變 a 時，工具會增加導體數以維持輸入的匝數，因此 Ke 不變、相電阻約降為 1/a²。"], "Tq": ["目標轉矩", "用來計算工作點的輸出轉矩（N·m）。工具據此算出所需電流 I = T ÷ Kt，再求出銅損 Pcu = 1.5 × I² × R相 與 IR 壓降。不影響繞組幾何。"], "coreBox": ["鐵芯齒線圈", "在線圈中央挖空，讓鐵芯齒（SMC 壓粉鐵芯或疊片）穿過 PCB，磁鐵的磁通經由齒集中，再經背鐵回路。和無鐵芯相比：\n・氣隙只剩磁鐵到齒面的機械間隙，同樣磁鐵下的氣隙磁通密度可提高數倍，Ke 隨之提高。\n・每一圈都交鏈整個齒距的磁通，不再有內圈匝數交鏈較少的問題。\n・代價：有鐵損與齒槽轉矩，且有軸向吸力。\n佈線規則：相鄰兩齒之間的銅區（槽）寬度固定，兩個線圈各用一半；奇數層由外往內繞、偶數層由內往外繞，兩層在最內圈角落以過孔相接，因此層數需為偶數。\n本版假設一個齒距內的磁通全部進入齒，並估算齒部磁通密度供飽和檢查；鐵損、齒槽轉矩與漏磁未計入。"], "coreKt": ["齒寬比", "鐵芯齒寬度佔齒距的比例，以平均半徑 (Ri+Ro)/2 量測。槽（銅區）寬 = (1 − 齒寬比) × 齒距，且沿半徑固定（平行槽），所以齒是外寬內窄的梯形。\n・齒寬比大：齒截面大、不易飽和，但銅區窄，線圈電阻高。\n・齒寬比小：銅多電阻低，但齒部磁通密度升高，容易飽和。\n一般取 0.4～0.6，並以讀數中的「齒部磁通密度估計」檢查是否超過材料的建議值。"], "coreClr": ["銅箔與齒間隙", "最內圈導體邊緣到挖空邊緣的距離（mm）。需涵蓋：成型（銑槽）公差、鐵芯齒尺寸公差、組裝偏位，以及銅箔與鐵芯之間的絕緣距離。PCB 銑外形的公差約 ±0.1～0.15 mm，一般取 0.3～0.5 mm；若鐵芯未做絕緣塗層且有耐壓需求，需再加大。"], "coreRr": ["挖空銑刀半徑", "PCB 以銑刀銑出挖空，挖空的內角會留下等於銑刀半徑的圓角，無法做出直角。常用銑刀直徑 0.8～2.0 mm（半徑 0.4～1.0 mm）。\n鐵芯齒的四個角必須倒圓角，半徑大於等於此值，才能完全插入；若齒必須是直角，需改用狗骨頭（dog-bone）避讓。工具輸出的挖空外形已套用此圓角。"], "coreMode": ["齒形控制", "選擇用哪個參數決定鐵芯齒的大小。\n・齒寬比：以平均半徑處齒寬佔齒距的比例設定，改變槽數時齒會跟著等比例縮放。\n・齒截面積：直接指定每支齒的截面積（mm²），工具反推槽寬。改變槽數、Ri、Ro 時齒面積維持不變，適合鐵芯齒已經定案（例如沿用現有 SMC 模具）或要固定齒部磁通密度的情況。\n兩種方式最後都是平行槽、梯形齒，讀數的設計規則會同時列出實際面積與等效齒寬比。"], "coreA": ["齒截面積", "每支鐵芯齒在 PCB 平面上的截面積（mm²），也就是挖空的面積，已扣除銑刀圓角。工具以平行槽、梯形齒的形狀反推槽寬：槽寬 =（扇形面積 − 齒截面積）÷（Ro − Ri），再以圓角修正迭代到實際面積等於設定值。\n可行範圍：面積越大槽越窄，至少要放下兩側線圈的導體與間隙；面積越小齒越細，齒在 Ri 處的寬度至少要 2 × 銑刀半徑 + 0.5 mm。範圍會列在設計規則中。\n齒部磁通密度 ≈ 一個齒距的磁通 ÷ 齒截面積，可據此控制是否飽和。"]};
+const INFO = {"fam_conc": ["集中式繞法", "每個線圈只圍繞一個「齒距」範圍，線圈之間不重疊。\n・平面螺旋：三相線圈排在同一層，由外向內繞成螺旋，換層靠中心的過孔。槽極配需平衡，每極每相槽數 q 介於 1/4～1/2。\n・鐵芯齒線圈：每個線圈繞一支鐵芯齒，齒的位置在 PCB 上挖空，讓 SMC 或矽鋼齒穿過板子。磁通集中在齒內，每一圈都交鏈整個齒距的磁通。\n・每極線圈：每相佔相鄰兩層，偶數層往內繞、奇數層往外繞，在線圈中心以過孔相接；每個磁極（或隔極）一個線圈，三相依序分在 L1–L2、L3–L4、L5–L6…，層數需為 6 的倍數。\n優點是端部短、製作簡單；缺點是繞組因數較低，諧波較多。"], "fam_dist": ["分佈式繞法", "有效邊均勻分佈在整個圓周，每個線圈跨越約一個極距。端部用相鄰兩層的斜線連接，避免同層交叉。\n・波繞：沿圓周一路前進，繞完一圈再回到起點，串聯線圈最少換層。\n・疊繞：在同一個極對內來回疊繞後再前進到下一組。\n繞組因數高、反電勢接近正弦；代價是端部較長、需要較多過孔。"], "fam_skew": ["斜交式繞法", "上下兩層的導體以相反方向斜穿有效區，兩層交會處以過孔相接，有效邊本身就是端部的一部分，幾乎沒有不做功的端部弧線。\n・菱形：上下兩層皆為直線斜段。\n・等角螺線：導體為對數螺線，與半徑方向夾角固定，線寬可沿半徑自然漸寬。\n・階梯菱形：左段在上一層、右段在下一層，以盲孔逐層往下換層，可設定換層方式。\n斜交會使有效導體與磁力線不正交，需乘上斜極係數。"], "wmode": ["導體線寬", "決定導體沿半徑方向的線寬規則。\n・楔形（隨半徑漸寬）：讓相鄰導體之間保持固定的最小線距，外圈圓周較長，所以線寬隨半徑變寬，可多利用外圈銅面積、降低電阻。\n・等寬：整條導體用同一個線寬（取最窄處），外圈會留下較多空白。\n一般建議用楔形；等寬適合做比較或配合板廠限制。"], "stStep": ["間格角度／每層錯位角", "階梯菱形中，相鄰兩條斜段之間的電角度間距。\n・半個或整個菱形換層模式：它是同一層相鄰菱形的間距，數值越小，同一極距內可擺越多條導體，但線寬會變窄。\n・對角連續模式：它是每往下一層，整組圖形錯開的角度，也決定了疊層斜極的總角度。\n單位為電角度（°電），機械角 = 電角 ÷ 極對數。"], "stSpan": ["菱形跨距（半寬）", "一個菱形從左頂點到右頂點的一半寬度，以電角度表示，相當於線圈的節距。180°電 即為全節距（一個極距）；小於 180° 為短節距，可壓低 5、7 次諧波，但基波繞組因數也會下降。"], "stMode": ["換層方式", "階梯菱形導體換到下一層的時機。\n・每半個菱形換一層：走完一個斜段就經盲孔往下一層，換層最頻繁。\n・每個菱形換一層：一個完整菱形走完才換層。\n・對角連續（逐層錯位）：每一層的圖形整體錯開一格，導體沿對角方向一路往下走到底層，再從內圈回接線接回頂層。可形成疊層斜極，壓低齒槽諧波。"], "span": ["顯示範圍", "俯視圖和 3D 圖要畫出的範圍。\n・極對：只畫一個極對（兩個磁極）的扇區，圖形較清楚、運算較快。\n・整圈：畫出整片定子，可以看到完整的起繞點、結束點與接線區。"], "phf": ["顯示相別", "只顯示 A、B、C 其中一相的導體，或三相全部顯示。用來檢查單一相的路徑是否連續、有沒有和其他相交叉。"], "trace": ["追蹤一條導體", "開啟後，會把 A 相第一個線圈從起繞點到結束點的整條路徑以黑框標出，並在換層處標上順序號碼，起點與終點以綠色圓點及紅色方塊標示。配合「▶ 走線順序」可以動態播放走線過程。"], "Ro": ["有效區外徑 Ro", "磁鐵有效覆蓋區域的外半徑（mm）。導體在 Ri～Ro 之間切割磁力線產生轉矩，這一段稱為有效邊。通常取轉子磁鐵的外半徑。"], "Ri": ["有效區內徑 Ri", "磁鐵有效覆蓋區域的內半徑（mm）。Ri 到 Ro 之間是有效區；Ri 以內是內圈端部，用來連接導體或擺放過孔，不產生轉矩。軸向磁通馬達的最佳 Ri／Ro 一般約 0.55～0.65。"], "Re": ["板可用外緣", "繞組端部與外圈過孔可以使用的最大半徑（mm），即 Ro 以外的外圈端部區。接線區若設在外側，會再往外延伸一個「接線區寬度」。"], "Rb": ["內緣", "繞組可以使用的最小半徑（mm），通常是軸孔或軸承座的邊緣再加上安全距離。Rb 到 Ri 之間是內圈端部區。"], "poles": ["極數 2p", "轉子磁極的總數，等於極對數 p 的兩倍。極數決定電頻率：f = 轉速(rpm) × p ÷ 60。極數越多，每個線圈越窄，端部越短，但電頻率與鐵損（若有）也越高。"], "slots": ["槽數 Q", "無鐵芯定子沒有實體槽，這裡的「槽數」指每一層沿圓周排列的線圈邊（導體組）數量，用來套用傳統的槽極配與繞組因數計算。\n・集中式：可選平衡的槽極配，例如 12 槽 8 極、9 槽 8 極。\n・分佈式：Q = 6 × p × q，q 為每極每相槽數。\n・階梯菱形：代表每個線圈的菱形數；對角連續模式下改為每線圈的走線條數。\n槽數與繞線圈數連動。"], "Nph": ["繞線圈數（每相串聯）", "每一相從端子到中性點（或到另一端子）串聯經過的總匝數 Nph。反電勢常數 Ke 與 Nph 成正比，相電阻約與 Nph² 成正比。\n不同繞法能達到的匝數是離散的，輸入框下方會列出相近可達的匝數，可直接點選。"], "skewDeg": ["平行斜繞角", "讓有效邊整體向圓周方向傾斜的電角度，用於平面螺旋與分佈式繞法。斜繞可以降低齒槽轉矩與反電勢諧波，代價是基波繞組因數下降：斜極係數 ks = sin(ν·σ/2) ÷ (ν·σ/2)，σ 為斜繞電角度。"], "L": ["層數 L", "PCB 的銅層總數。層數越多，可串聯或並聯的導體越多，銅截面越大；但板厚固定時，每層介電層變薄、壓合與盲埋孔成本變高。雙層一組的繞法（波繞、疊繞、菱形）需要偶數層。鐵芯齒線圈也需要偶數層（外→內、內→外成對）。"], "tb": ["板厚", "PCB 成品總厚度（mm），包含所有銅層與介電層。板厚決定氣隙的一部分（磁鐵到磁鐵的距離），也決定過孔深寬比：深寬比 = 孔深 ÷ 孔徑，機械鑽孔一般需 ≤ 8～10，雷射微盲孔需 ≤ 1。"], "ozO": ["外層銅厚", "最上層與最下層的銅箔厚度，單位盎司（oz），1 oz ≈ 35 µm。外層通常會再電鍍加厚。銅越厚電阻越低，但最小線距也需要放寬，建議線距 ≈ 0.05 + 0.05 × oz（mm）。"], "ozI": ["內層銅厚", "內部各層的銅箔厚度（oz），1 oz ≈ 35 µm。內層不經電鍍加厚。工具以內外層銅厚的調和平均計算整體電阻。"], "ef": ["蝕刻因子", "蝕刻時銅箔向下蝕刻深度與側蝕量的比值，EF = 銅厚 ÷ 單側側蝕量。蝕刻後導體截面為梯形，有效線寬 w_eff = w − t ÷ EF（t 為銅厚）。EF 越大代表側蝕越少；一般板廠約 2～4，設為 0 表示不考慮側蝕。"], "s": ["最小線距", "同一層相鄰兩條導體之間的最小間隙（mm），由板廠製程能力與銅厚決定，也影響耐壓。楔形線寬模式下，每條導體的線寬 = 半徑 × 角間距 × sin(導體與半徑的夾角) − 線距。"], "wmin": ["最小線寬", "導體允許的最窄線寬（mm）。若繞法在最內圈算出的線寬小於此值，設計規則檢查會判定未通過。"], "drill": ["機械鑽孔徑", "以鑽頭加工的過孔孔徑（mm），用於通孔與壓合盲埋孔。孔徑越小越省空間，但深寬比要求越嚴，且單孔電阻越高。"], "ring": ["過孔環寬", "過孔孔壁外圍的銅環寬度（mm），也稱 annular ring。過孔焊盤直徑 = 鑽孔徑 + 2 × 環寬。環寬不足容易因鑽孔偏位而斷線。"], "viaRows": ["過孔錯排列數", "端部過孔排成幾排交錯排列。當同一個半徑上的過孔間距不足時，可改成 2 排以上互相錯開，讓過孔之間有足夠的間距，代價是端部區需要更寬。"], "plating": ["孔壁鍍銅", "過孔孔壁的電鍍銅厚度（mm），一般約 0.020～0.025 mm。未填孔時，過孔電阻由這層孔壁銅的截面決定：R = ρ × 孔深 ÷ (π × 孔徑 × 鍍銅厚)。"], "viaTech": ["過孔製程", "層與層之間的導通方式。\n・壓合盲埋孔：分次壓合、機械鑽孔，可做任意層之間的盲孔與埋孔，深寬比 ≤ 8。\n・通孔：只鑽貫穿全板的孔，成本最低，但孔會佔用所有層的位置，需檢查與其他層銅箔的碰撞，深寬比 ≤ 10。\n・雷射微盲孔：雷射燒孔，孔徑小，只能跨相鄰層，深寬比 ≤ 1。"], "ld": ["雷射孔徑", "雷射微盲孔的孔徑（mm），一般約 0.075～0.15 mm。只有在過孔製程選擇「雷射微盲孔」時使用。"], "viaFill": ["過孔填孔", "過孔內部是否以電鍍銅填滿。\n・不填：只有孔壁有銅，電阻較高。\n・電鍍填銅：孔內填滿銅，截面為整個圓，電阻大幅降低，散熱也較好，可在孔上疊孔，但成本較高。"], "cnMode": ["接線方式", "三相繞組的連接方式。\n・Y 接：三相的一端接在一起形成中性點，由一條中性匯流環連接；線間電阻 = 2 × 相電阻。\n・Δ 接：三相首尾相接成三角形，需要三條跨接線；線間電阻 = 2/3 × 相電阻，線間反電勢等於相反電勢。"], "cnZone": ["起繞點", "三相出線端子與匯流環所在的位置。\n・外側：接線區放在板外緣以外，焊盤容易引出，但會增加板子外徑。\n・內側：接線區放在內緣以內，板子較小，但空間較窄、需要較小的軸孔。"], "cnW": ["接線區寬度", "放置匯流環與引線的環狀區域徑向寬度（mm）。區域內要擺下中性環或跨接線、引線及焊盤，寬度不足時線寬會被壓縮，設計規則檢查會提示。"], "cnRing": ["匯流環層", "Y 接中性環或 Δ 接跨接線所在的銅層編號（第幾層）。最好選擇和引線不同的層，以免交叉。"], "cnLead": ["引線層", "三相出線從繞組拉到出線焊盤所走的銅層編號。與匯流環分在不同層，可以在同一區域內交錯而不短路。"], "cnPad": ["出線焊盤直徑", "三相端子（以及 Y 接中性點若需引出）的焊盤直徑（mm），用來焊接引線或插接端子。直徑越大越好焊，但接線區需要更寬。"], "Bpk": ["氣隙磁通密度峰值", "定子所在位置（氣隙中）的軸向磁通密度峰值（T），假設沿圓周呈正弦分佈。可由磁路模擬或高斯計量測取得。反電勢常數 Ke 與 Bpk 成正比。\n鐵芯齒線圈：指磁鐵在齒面上的氣隙磁通密度。有鐵芯時氣隙小很多，數值通常明顯高於無鐵芯設計，請用有鐵芯的磁路模擬或量測值。"], "T": ["銅溫", "計算電阻時使用的銅導體溫度（°C）。銅的電阻率隨溫度上升：ρ(T) = 1.724×10⁻⁸ × [1 + 0.00393 × (T − 20)] Ω·m，80°C 時約比 20°C 高 24%。"], "a": ["並聯支路數 a", "每一相內有幾條並聯的導通路徑。總導體數相同時，a 加倍會使每相串聯匝數減半、Ke 減半、相電阻約降為 1/4，適合低電壓、大電流的應用。\n本工具的「繞線圈數」是每條支路的串聯匝數；改變 a 時，工具會增加導體數以維持輸入的匝數，因此 Ke 不變、相電阻約降為 1/a²。"], "Tq": ["目標轉矩", "用來計算工作點的輸出轉矩（N·m）。工具據此算出所需電流 I = T ÷ Kt，再求出銅損 Pcu = 1.5 × I² × R相 與 IR 壓降。不影響繞組幾何。"], "coreBox": ["鐵芯齒線圈", "在線圈中央挖空，讓鐵芯齒（SMC 壓粉鐵芯或疊片）穿過 PCB，磁鐵的磁通經由齒集中，再經背鐵回路。和無鐵芯相比：\n・氣隙只剩磁鐵到齒面的機械間隙，同樣磁鐵下的氣隙磁通密度可提高數倍，Ke 隨之提高。\n・每一圈都交鏈整個齒距的磁通，不再有內圈匝數交鏈較少的問題。\n・代價：有鐵損與齒槽轉矩，且有軸向吸力。\n佈線規則：相鄰兩齒之間的銅區（槽）寬度固定，兩個線圈各用一半；奇數層由外往內繞、偶數層由內往外繞，兩層在最內圈角落以過孔相接，因此層數需為偶數。\n本版假設一個齒距內的磁通全部進入齒，並估算齒部磁通密度供飽和檢查；鐵損、齒槽轉矩與漏磁未計入。"], "coreKt": ["齒寬比", "鐵芯齒寬度佔齒距的比例，以平均半徑 (Ri+Ro)/2 量測。槽（銅區）寬 = (1 − 齒寬比) × 齒距，且沿半徑固定（平行槽），所以齒是外寬內窄的梯形。\n・齒寬比大：齒截面大、不易飽和，但銅區窄，線圈電阻高。\n・齒寬比小：銅多電阻低，但齒部磁通密度升高，容易飽和。\n一般取 0.4～0.6，並以讀數中的「齒部磁通密度估計」檢查是否超過材料的建議值。"], "coreClr": ["銅箔與齒間隙", "最內圈導體邊緣到挖空邊緣的距離（mm）。需涵蓋：成型（銑槽）公差、鐵芯齒尺寸公差、組裝偏位，以及銅箔與鐵芯之間的絕緣距離。PCB 銑外形的公差約 ±0.1～0.15 mm，一般取 0.3～0.5 mm；若鐵芯未做絕緣塗層且有耐壓需求，需再加大。"], "coreRr": ["挖空銑刀半徑", "PCB 以銑刀銑出挖空，挖空的內角會留下等於銑刀半徑的圓角，無法做出直角。常用銑刀直徑 0.8～2.0 mm（半徑 0.4～1.0 mm）。\n鐵芯齒的四個角必須倒圓角，半徑大於等於此值，才能完全插入；若齒必須是直角，需改用狗骨頭（dog-bone）避讓。工具輸出的挖空外形已套用此圓角。"], "coreMode": ["齒形控制", "選擇用哪個參數決定鐵芯齒的大小。\n・齒寬比：以平均半徑處齒寬佔齒距的比例設定，改變槽數時齒會跟著等比例縮放。\n・齒截面積：直接指定每支齒的截面積（mm²），工具反推槽寬。改變槽數、Ri、Ro 時齒面積維持不變，適合鐵芯齒已經定案（例如沿用現有 SMC 模具）或要固定齒部磁通密度的情況。\n兩種方式最後都是平行槽、梯形齒，讀數的設計規則會同時列出實際面積與等效齒寬比。"], "coreA": ["齒截面積", "每支鐵芯齒在 PCB 平面上的截面積（mm²），也就是挖空的面積，已扣除銑刀圓角。工具以平行槽、梯形齒的形狀反推槽寬：槽寬 =（扇形面積 − 齒截面積）÷（Ro − Ri），再以圓角修正迭代到實際面積等於設定值。\n可行範圍：面積越大槽越窄，至少要放下兩側線圈的導體與間隙；面積越小齒越細，齒在 Ri 處的寬度至少要 2 × 銑刀半徑 + 0.5 mm。範圍會列在設計規則中。\n齒部磁通密度 ≈ 一個齒距的磁通 ÷ 齒截面積，可據此控制是否飽和。"], "rules": ["設計規則", "每次參數變動後都會檢查佈線是否符合這些規則。每一項可以設定門檻與等級：\n・錯誤：未通過時整體判定為未通過，比較表也不會把它列為最佳。\n・警告：以橘色「!」列出，但不影響通過判定。\n・不檢查：不列出。\n最小線寬、線距、鑽孔徑、環寬、雷射孔徑在「製程」群組設定，選擇製程預設時會一起套用。規則可匯出成 JSON，換板廠或換專案時匯入即可套用。"], "rPreset": ["製程預設", "一次套用一組常見的製程能力（最小線寬／線距、鑽孔與環寬、深寬比、焊盤間距、板邊距）。\n・一般量產：0.15/0.15 mm、0.3 mm 鑽孔，多數板廠的標準能力。\n・進階：0.1/0.1 mm、0.2 mm 鑽孔，部分板廠需加價。\n・HDI：0.075 mm 線寬線距、雷射微盲孔，適合高密度設計，成本最高。\n這些只是參考值，實際請以板廠提供的製程能力表為準。修改任何一項後會自動變成「自訂」。"]};
 let infoOpen = null;
 function infoClose(){ $('infoPop').hidden = true; if (infoOpen){ infoOpen.setAttribute('aria-expanded', 'false'); infoOpen = null; } }
 function infoShow(btn){
@@ -2290,7 +2451,7 @@ function drillSets(){
 function boardRadii(){ // 外形：銅箔最大／最小半徑外加 0.5 mm 邊距
   let lo = Infinity, hi = 0; copperLayers().forEach(cl => { cl.polys.forEach(o => o.poly.forEach(c => { const r = Math.hypot(c[0], c[1]); lo = Math.min(lo, r); hi = Math.max(hi, r); }));
     cl.flashes.forEach(f => { const r = Math.hypot(f.x, f.y); lo = Math.min(lo, r - f.d/2); hi = Math.max(hi, r + f.d/2); }); });
-  const m = 0.5; return {Ro: +Math.max(params.Re, hi + m).toFixed(3), Ri: +Math.max(0, Math.min(params.Rb, lo - m)).toFixed(3)};
+  const m = params.rules ? params.rules.edge : 0.5; return {Ro: +Math.max(params.Re, hi + m).toFixed(3), Ri: +Math.max(0, Math.min(params.Rb, lo - m)).toFixed(3)};
 }
 const circPts = (r, n) => Array.from({length: n + 1}, (_, k) => [r*Math.cos(2*Math.PI*k/n), r*Math.sin(2*Math.PI*k/n)]);
 function dxfLayered(only){
@@ -2405,7 +2566,7 @@ bindVBZoom('top', () => drawTop(), false);
 bindVBZoom('iso', () => drawIso(), true);
 bindXZoom('sec', () => 0, () => sectionRects().span, 46, 14, () => drawSec());
 bindXZoom('wid', () => params.Rb, () => params.Re, 48, 16, () => drawWid());
-$('reset').addEventListener('click', () => { NUM.concat(SEL).forEach(k => $(k).value = DEFAULTS[k]); $('poles').value = 8; Object.assign(ST, ST0); Object.keys(VZ).forEach(k => VZ[k] = null); Object.keys(XZ).forEach(k => XZ[k] = null); run(); });
+$('reset').addEventListener('click', () => { NUM.concat(SEL).forEach(k => $(k).value = DEFAULTS[k]); $('poles').value = 8; Object.assign(ST, ST0); ST.rules = RULES0(); rulesUI(); Object.keys(VZ).forEach(k => VZ[k] = null); Object.keys(XZ).forEach(k => XZ[k] = null); run(); });
 $('near').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (!b) return; $('Nph').value = Math.round(+b.dataset.n); run(); });
 $('cpDxf').addEventListener('click', () => copy(dxfLayered(), 'DXF'));
 $('cadGo').addEventListener('click', () => cadDownload($('cadFmt').value));
@@ -2424,7 +2585,7 @@ window.addEventListener('resize', () => { if (last){ fitViews(); drawSec(); draw
 document.querySelectorAll('details.grp').forEach(d => d.addEventListener('toggle', () => { try { const o = JSON.parse(localStorage.getItem('pcbgenGrp') || '{}'); o[d.dataset.g] = d.open; localStorage.setItem('pcbgenGrp', JSON.stringify(o)); } catch (e) {} }));
 try { const o = JSON.parse(localStorage.getItem('pcbgenGrp') || '{}'); document.querySelectorAll('details.grp').forEach(d => { if (o[d.dataset.g] === false) d.open = false; }); } catch (e) {}
 if (typeof ResizeObserver !== 'undefined'){ const roViews = new ResizeObserver(() => { if (last){ drawSec(); drawWid(); } }); ['sec','wid'].forEach(id => roViews.observe($(id))); }
-load(); run();
+load(); if (!ST.rules || !ST.rules.v) ST.rules = RULES0(); ST.rules.v = Object.assign({}, RULE_DEFAULTS, ST.rules.v); delete ST.rules.v.sev; ST.rules.sev = ST.rules.sev || {}; rulesUI(); run();
 /* ---------- 深色／淺色切換 ---------- */
 (function(){
   const KEY = 'pcbwar-theme', btn = $('theme'), mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
