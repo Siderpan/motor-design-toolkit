@@ -188,6 +188,24 @@ button.info:hover,button.info[aria-expanded=true]{background:var(--pri);border-c
 #arOv .ar-log{font:12px/1.6 var(--mono);color:var(--ink);height:190px;overflow-y:auto;padding-right:4px}
 #arOv .ar-log div{white-space:normal;overflow-wrap:anywhere;padding:1px 0 1px 1.2em;text-indent:-1.2em;color:var(--mute)}
 #arOv .ar-log div:last-child{color:var(--ink);font-weight:600}
+#arOv .ar-wrap{position:relative}
+#arOv .ar-vbtn{height:30px;padding:0 12px;font:600 12px Inter,"Noto Sans TC",sans-serif;background:var(--acc);border:1px solid var(--acc);color:#fff;border-radius:var(--r);cursor:pointer}
+#arOv .ar-vbtn:hover{filter:brightness(1.1)}
+#arOv .ar-vid{position:absolute;right:308px;bottom:52px;z-index:5;width:300px;background:var(--surf);color:var(--ink);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:var(--r);box-shadow:0 10px 28px rgba(0,0,0,.35);padding:0 12px 12px}
+#arOv .ar-vid[hidden]{display:none}
+#arOv .ar-vh{display:flex;align-items:center;margin:0 -12px 8px;padding:7px 8px 6px 12px;background:var(--panel);border-bottom:1px solid var(--line2)}#arOv .ar-vh b{flex:1;font-size:12.5px}
+#arOv .ar-vh button{border:0;background:transparent;color:var(--mute);cursor:pointer;padding:2px 6px}
+#arOv .ar-vr{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:8px;margin:6px 0;font-size:12.5px}
+#arOv .ar-vr select{width:100%}
+#arOv .ar-rad{display:flex;gap:14px}#arOv .ar-rad label{display:flex;align-items:center;gap:5px;cursor:pointer}#arOv .ar-rad input{accent-color:var(--acc);width:auto;min-height:0}
+#arOv .ar-vnote{margin:8px 0 0;font-size:11.5px;color:var(--mute);line-height:1.5}
+#arOv .ar-vprog{position:relative;height:18px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+#arOv .ar-vprog[hidden]{display:none}#arOv .ar-vprog i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);width:0}#arOv .ar-vprog span{position:relative;display:block;text-align:center;font:600 11px/16px var(--mono)}
+#arOv .ar-vbtns{display:flex;gap:6px;margin-top:10px}
+#arOv .ar-vgo{flex:1;height:32px;font:600 12.5px Inter,"Noto Sans TC",sans-serif;background:var(--acc);border:1px solid var(--acc);color:#fff;border-radius:var(--r);cursor:pointer}
+#arOv .ar-vgo:disabled{opacity:.45;cursor:not-allowed}
+#arOv .ar-vstop{flex:1;height:32px;font:500 12.5px Inter,"Noto Sans TC",sans-serif;background:var(--surf);border:1px solid var(--line);color:var(--ink);border-radius:var(--r);cursor:pointer}
+#arOv .ar-bar{grid-template-columns:auto auto minmax(0,1fr) auto auto auto}
 #arOv .ar-mode{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;border:1px solid #2c343d;border-radius:var(--r);overflow:hidden;background:#1b2027}
 #arOv .ar-mode button{height:28px;padding:0 14px;border:0;border-right:1px solid #2c343d;background:transparent;color:#c3ccd5;font:500 12px Inter,"Noto Sans TC",sans-serif;cursor:pointer}#arOv .ar-mode button:last-child{border-right:0}#arOv .ar-mode button:hover{background:#232a32}#arOv .ar-mode button[aria-pressed=true]{background:var(--pri);color:#fff}
 #arOv .ar-log .ok{color:var(--ok)}
@@ -246,7 +264,7 @@ main,aside{overflow-y:auto;min-height:0}
   <button id="arBtn" class="thm arb" type="button" title="播放目前設計的自動佈線過程"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7-4.5z"/></svg>自動佈線動畫</button>
   <span id="cadWrap" class="cadw"><button id="cadBtn" class="thm cad" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5v1h11v-1"/></svg>輸出 CAD 檔 ▾</button><div id="cadMenu" class="cadm" hidden></div></span>
   <button id="theme" class="thm" type="button" aria-label="切換深色／淺色"></button>
-  <span class="ver">v0.19</span>
+  <span class="ver">v0.20</span>
 </header>
 <div class="wrap">
 <main>
@@ -430,7 +448,19 @@ main,aside{overflow-y:auto;min-height:0}
         <div class="ar-tl" id="ar_tl"><div class="ar-trk"></div><div class="ar-fill" id="ar_tlFill"></div><div id="ar_tlTicks"></div><div class="ar-knob" id="ar_tlKnob"></div></div>
         <select id="ar_speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
         <select id="ar_loop" aria-label="播放完畢"><option value="stop">播完停止</option><option value="loop">循環播放</option></select>
+        <button type="button" class="ar-vbtn" id="ar_vidBtn">⬇ 輸出影片</button>
       </div>
+    </div>
+    <div class="ar-vid" id="ar_vid" hidden>
+      <div class="ar-vh"><b>輸出影片</b><button type="button" id="ar_vX" aria-label="關閉">✕</button></div>
+      <label class="ar-vr"><span>播放速度</span><select id="ar_vSpeed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      <div class="ar-vr"><span>背景顏色</span><span class="ar-rad"><label><input type="radio" name="ar_vBg" value="dark" checked>深色</label><label><input type="radio" name="ar_vBg" value="light">淺色</label></span></div>
+      <label class="ar-vr"><span>解析度</span><select id="ar_vRes"><option value="1280x720">1280 × 720</option><option value="1920x1080" selected>1920 × 1080</option></select></label>
+      <label class="ar-vr"><span>格式</span><select id="ar_vFmt"></select></label>
+      <p class="ar-vnote" id="ar_vEst"></p>
+      <div class="ar-vprog" id="ar_vProg" hidden><i id="ar_vBar"></i><span id="ar_vPct">0%</span></div>
+      <div class="ar-vbtns"><button type="button" class="ar-vgo" id="ar_vGo">開始錄製</button><button type="button" class="ar-vstop" id="ar_vStop" hidden>取消</button></div>
+      <p class="ar-vnote" id="ar_vMsg" role="status"></p>
     </div>
     <div class="ar-side">
       <div class="ar-sec"><h3>佈線流程</h3><ol class="ar-stages" id="ar_stages"></ol></div>
@@ -442,7 +472,7 @@ main,aside{overflow-y:auto;min-height:0}
 
 <div id="infoPop" class="infop" role="dialog" aria-modal="false" hidden><div class="ih"><b id="infoT"></b><button type="button" id="infoX" aria-label="關閉">✕</button></div><div id="infoB" class="ib"></div></div>
 </div>
-<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.19</footer>
+<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.20</footer>
 <script>
 // ===== PCB 定子繞組產生器：核心計算（單位：mm、Ω、T、N·m） =====
 const TAU = Math.PI * 2;
@@ -1841,7 +1871,15 @@ function dxf(){
 /* ---------- 自動佈線動畫（覆蓋層） ---------- */
 const AR = (function(){
 const $ = id => document.getElementById('ar_' + id);
-const PHEX = ['#ff6b5a','#62d38f','#5aa8ff'], VCOL = {through:'#ffffff', blind:'#e7c27a', buried:'#d98a3a'};
+const PALS = {
+  dark:  {bg:'#14181d', grid:'#1a1f25', zone:'rgba(255,255,255,.06)', zone3:'rgba(255,255,255,.045)', zoneC:'rgba(255,255,255,.03)', edge:'#c3ccd5', dash:'#7d8a97', lab:'#8d98a4', txt:'#e3e7ec', poleTxt:'#aab4bf',
+          hole3:'rgba(11,14,17,.85)', tooth:'rgba(107,118,130,.55)', toothEdge:'#9aa5b1', toothSide:'rgba(154,165,177,.35)', toothTop:'rgba(107,118,130,.8)', toothTopEdge:'#dfe5ea', neutral:'#e9e9e9', pad:'#e9e9e9',
+          ph:['#ff6b5a','#62d38f','#5aa8ff'], via:{through:'#ffffff', blind:'#e7c27a', buried:'#d98a3a'}},
+  light: {bg:'#f7f8fa', grid:'#eaedf0', zone:'rgba(20,30,40,.06)', zone3:'rgba(20,30,40,.05)', zoneC:'rgba(20,30,40,.035)', edge:'#4a535d', dash:'#9aa5b1', lab:'#5f6a76', txt:'#1b2026', poleTxt:'#5f6a76',
+          hole3:'rgba(247,248,250,.9)', tooth:'rgba(107,118,130,.45)', toothEdge:'#5f6a76', toothSide:'rgba(80,90,100,.35)', toothTop:'rgba(120,130,142,.85)', toothTopEdge:'#39414b', neutral:'#5f6a76', pad:'#5f6a76',
+          ph:['#e5484d','#2f9e5b','#2f74c0'], via:{through:'#39414b', blind:'#b7791f', buried:'#c05621'}}};
+let PAL = PALS.dark, PHEX = PAL.ph, VCOL = PAL.via;
+function setPal(k){ PAL = PALS[k]; PHEX = PAL.ph; VCOL = PAL.via; }
 let P0 = null, KEY = null;
 /* ---------- 幾何工具 ---------- */
 function outline(tr){
@@ -1910,7 +1948,7 @@ function build(){
 }
 
 /* ---------- 畫布（俯視／3D 疊層共用：M(x, y, 層) → 螢幕座標） ---------- */
-const cv = $('cv'), ctx = cv.getContext('2d'); let W = 0, H = 0, DPR = 1, view = {s: 1, cx: 0, cy: 0}, MODE = 'top', ANG = {az: -32, el: 36};
+let cv = $('cv'), ctx = cv.getContext('2d'); let W = 0, H = 0, DPR = 1, view = {s: 1, cx: 0, cy: 0}, MODE = 'top', ANG = {az: -32, el: 36};
 const bake = []; let bakeIdx = 0, bakeT = -1;
 function resize(){
   const r = $('stage').getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height;
@@ -1954,8 +1992,8 @@ function annulus(c, r1, r2, i, fill, dz){ const a = circ(r2), b = circ(r1).rever
 function frame(){
   if (!G || !W) return;
   XF = xf(); const c = ctx, st = stageAt(T), cn = G.cn, L = P.L, is3 = MODE === '3d', topI = 0, botI = L - 1;
-  c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = '#14181d'; c.fillRect(0, 0, W, H);
-  c.strokeStyle = '#1a1f25'; c.lineWidth = 1; const gs = 24; c.beginPath(); for (let x = 0; x < W; x += gs){ c.moveTo(x, 0); c.lineTo(x, H); } for (let y = 0; y < H; y += gs){ c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
+  c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = PAL.bg; c.fillRect(0, 0, W, H);
+  c.strokeStyle = PAL.grid; c.lineWidth = 1; const gs = 24; c.beginPath(); for (let x = 0; x < W; x += gs){ c.moveTo(x, 0); c.lineTo(x, H); } for (let y = 0; y < H; y += gs){ c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
   const f0 = Math.min(1, Math.max(0, (T - TL.s0) / 1.6)), f1 = Math.min(1, Math.max(0, (T - TL.s1) / 2.2));
   bakeTo(T);
   const curG = TL.groups.findIndex(gr => T >= gr.t0 && T < gr.t1), routing = curG >= 0;
@@ -1968,11 +2006,11 @@ function frame(){
   planes.forEach(i => {
     const li = i == null ? 0 : i;
     if (f0 > 0){ c.globalAlpha = Math.min(1, f0 * 1.5);
-      annulus(c, P.Ri, P.Ro, li, is3 ? 'rgba(255,255,255,.045)' : 'rgba(255,255,255,.06)'); annulus(c, za, zb, li, 'rgba(255,255,255,.03)'); c.globalAlpha = 1;
-      ringAt(c, cn.rOuter, li, '#c3ccd5', is3 ? 0.9 : 1.4, null, f0); if (cn.rInner > 0) ringAt(c, cn.rInner, li, '#c3ccd5', is3 ? 0.9 : 1.4, null, f0);
-      if (!is3) [P.Re, P.Ro, P.Ri, P.Rb].forEach(r => ringAt(c, r, li, '#7d8a97', 1, [5, 4], f0));
-      if (is3 && f0 >= 1){ const s = M(cn.rOuter + 1.5, 0, li); c.fillStyle = '#8d98a4'; c.font = '600 10.5px "JetBrains Mono",monospace'; c.fillText('L' + (li + 1), s[0] + 4, s[1] + 3); } }
-    if (G.teeth && f1 > 0) G.teeth.forEach((tt, k) => { if (k / G.teeth.length > f1 * 1.2) return; poly(c, tt.poly, li); c.fillStyle = is3 ? 'rgba(11,14,17,.85)' : 'rgba(107,118,130,.55)'; c.fill(); c.strokeStyle = '#9aa5b1'; c.lineWidth = is3 ? 0.6 : 1; c.stroke(); });
+      annulus(c, P.Ri, P.Ro, li, is3 ? PAL.zone3 : PAL.zone); annulus(c, za, zb, li, PAL.zoneC); c.globalAlpha = 1;
+      ringAt(c, cn.rOuter, li, PAL.edge, is3 ? 0.9 : 1.4, null, f0); if (cn.rInner > 0) ringAt(c, cn.rInner, li, PAL.edge, is3 ? 0.9 : 1.4, null, f0);
+      if (!is3) [P.Re, P.Ro, P.Ri, P.Rb].forEach(r => ringAt(c, r, li, PAL.dash, 1, [5, 4], f0));
+      if (is3 && f0 >= 1){ const s = M(cn.rOuter + 1.5, 0, li); c.fillStyle = PAL.lab; c.font = '600 10.5px "JetBrains Mono",monospace'; c.fillText('L' + (li + 1), s[0] + 4, s[1] + 3); } }
+    if (G.teeth && f1 > 0) G.teeth.forEach((tt, k) => { if (k / G.teeth.length > f1 * 1.2) return; poly(c, tt.poly, li); c.fillStyle = is3 ? PAL.hole3 : PAL.tooth; c.fill(); c.strokeStyle = PAL.toothEdge; c.lineWidth = is3 ? 0.6 : 1; c.stroke(); });
     const layersHere = i == null ? Array.from({length: L}, (_, k) => L - 1 - k) : [i];
     layersHere.forEach(l => { if (!bake[l]) return; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = layerAlpha(l); c.drawImage(bake[l], 0, 0); c.restore(); });
     c.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1982,30 +2020,30 @@ function frame(){
   if (!is3) drawVias(c, null);
   // 3D：鐵芯齒（頂面高出板面）
   if (is3 && G.teeth && f1 > 0) G.teeth.forEach((tt, k) => { if (k / G.teeth.length > f1 * 1.2) return; const up = XF.ex * 1.2, sp = tt.poly.filter((_, n) => n % 4 === 0);
-    c.strokeStyle = 'rgba(154,165,177,.35)'; c.lineWidth = 0.7; c.beginPath(); sp.forEach(q => { const a = M(q[0], q[1], topI, up), b = M(q[0], q[1], botI, -up); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }); c.stroke();
-    poly(c, tt.poly, topI, up); c.fillStyle = 'rgba(107,118,130,.8)'; c.fill(); c.strokeStyle = '#dfe5ea'; c.lineWidth = 0.8; c.stroke(); });
+    c.strokeStyle = PAL.toothSide; c.lineWidth = 0.7; c.beginPath(); sp.forEach(q => { const a = M(q[0], q[1], topI, up), b = M(q[0], q[1], botI, -up); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }); c.stroke();
+    poly(c, tt.poly, topI, up); c.fillStyle = PAL.toothTop; c.fill(); c.strokeStyle = PAL.toothTopEdge; c.lineWidth = 0.8; c.stroke(); });
   // 磁極與線圈標示
   if (f1 > 0){
     const np = 2 * P.P, rr = cn.rOuter + 1.2, dz = is3 ? XF.ex * 1.6 : 0;
     for (let k = 0; k < np; k++){ const a0 = -Math.PI / np + k * TAU / np, a1 = a0 + TAU / np; if (k / np > f1 * 1.4) break;
       const pts = circ(rr, 16, a0, a1); c.beginPath(); pts.forEach((q, n) => { const s = M(q[0], q[1], topI, dz); n ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); });
       c.strokeStyle = k % 2 ? 'rgba(90,168,255,.6)' : 'rgba(255,107,90,.6)'; c.lineWidth = 5; c.stroke();
-      if (XF.sc * rr * TAU / np > 26){ const am = (a0 + a1) / 2, s = M((rr + 2.2) * Math.cos(am), (rr + 2.2) * Math.sin(am), topI, dz); c.fillStyle = '#aab4bf'; c.font = '600 10px Inter,sans-serif'; c.textAlign = 'center'; c.fillText(k % 2 ? 'S' : 'N', s[0], s[1] + 3.5); c.textAlign = 'start'; } }
+      if (XF.sc * rr * TAU / np > 26){ const am = (a0 + a1) / 2, s = M((rr + 2.2) * Math.cos(am), (rr + 2.2) * Math.sin(am), topI, dz); c.fillStyle = PAL.poleTxt; c.font = '600 10px Inter,sans-serif'; c.textAlign = 'center'; c.fillText(k % 2 ? 'S' : 'N', s[0], s[1] + 3.5); c.textAlign = 'start'; } }
     if (st < 3){ const rm = (P.Ri + P.Ro) / 2;
       TL.clist.forEach((cc, i) => { const fi = Math.min(1, Math.max(0, f1 * TL.clist.length * 1.15 - i)); if (fi <= 0) return;
         const s = M(rm * Math.cos(cc.t), rm * Math.sin(cc.t), topI, is3 ? XF.ex * 0.5 : 0), r = 7 * (0.6 + 0.4 * fi);
-        c.globalAlpha = fi; c.beginPath(); c.arc(s[0], s[1], r, 0, TAU); c.fillStyle = PHEX[cc.ph]; c.fill(); c.fillStyle = '#14181d'; c.font = '700 9px Inter,sans-serif'; c.textAlign = 'center'; c.fillText('ABC'[cc.ph], s[0], s[1] + 3); c.textAlign = 'start'; c.globalAlpha = 1; }); }
+        c.globalAlpha = fi; c.beginPath(); c.arc(s[0], s[1], r, 0, TAU); c.fillStyle = PHEX[cc.ph]; c.fill(); c.fillStyle = PAL.bg; c.font = '700 9px Inter,sans-serif'; c.textAlign = 'center'; c.fillText('ABC'[cc.ph], s[0], s[1] + 3); c.textAlign = 'start'; c.globalAlpha = 1; }); }
   }
   // 接線與焊盤（畫在其所在層；3D 時已在各層之後，簡化為最後畫）
   let head = null, headL = 0;
   live.forEach(({e, pr}) => { head = pr.head; headL = TL.groups[e.g].layers[0]; });
   TL.ev.forEach(e => {
     if (e.t0 > T) return; const f = Math.min(1, (T - e.t0) / (e.t1 - e.t0));
-    if (e.type === 'conn'){ const pr = partial(e.tr, f); c.fillStyle = e.tr.net === 'neutral' ? '#e9e9e9' : PHEX[e.tr.ph] || '#e9e9e9'; c.globalAlpha = 0.92; poly(c, outline(pr.tr), e.tr.layer); c.fill(); c.globalAlpha = 1; if (f < 1){ head = pr.head; headL = e.tr.layer; } }
+    if (e.type === 'conn'){ const pr = partial(e.tr, f); c.fillStyle = e.tr.net === 'neutral' ? PAL.neutral : PHEX[e.tr.ph] || PAL.neutral; c.globalAlpha = 0.92; poly(c, outline(pr.tr), e.tr.layer); c.fill(); c.globalAlpha = 1; if (f < 1){ head = pr.head; headL = e.tr.layer; } }
     else if (e.type === 'pad'){ const q = cart(e.pd.r, e.pd.t), rp = P.cnPad / 2 * (0.4 + 0.6 * f);
-      if (is3){ const a = M(q[0], q[1], topI), b = M(q[0], q[1], botI); c.strokeStyle = '#e9e9e9'; c.lineWidth = Math.max(2, rp * XF.sc); c.lineCap = 'round'; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.lineCap = 'butt'; }
-      const s = M(q[0], q[1], topI); c.beginPath(); c.arc(s[0], s[1], rp * XF.sc, 0, TAU); c.fillStyle = '#e9e9e9'; c.fill(); c.beginPath(); c.arc(s[0], s[1], P.drill / 2 * XF.sc, 0, TAU); c.fillStyle = '#14181d'; c.fill();
-      if (f >= 1 && e.pd.label){ c.fillStyle = '#e3e7ec'; c.font = '700 11px Inter,sans-serif'; c.fillText(e.pd.label, s[0] + P.cnPad / 2 * XF.sc + 4, s[1] + 4); } }
+      if (is3){ const a = M(q[0], q[1], topI), b = M(q[0], q[1], botI); c.strokeStyle = PAL.pad; c.lineWidth = Math.max(2, rp * XF.sc); c.lineCap = 'round'; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.lineCap = 'butt'; }
+      const s = M(q[0], q[1], topI); c.beginPath(); c.arc(s[0], s[1], rp * XF.sc, 0, TAU); c.fillStyle = PAL.pad; c.fill(); c.beginPath(); c.arc(s[0], s[1], P.drill / 2 * XF.sc, 0, TAU); c.fillStyle = PAL.bg; c.fill();
+      if (f >= 1 && e.pd.label){ c.fillStyle = PAL.txt; c.font = '700 11px Inter,sans-serif'; c.fillText(e.pd.label, s[0] + P.cnPad / 2 * XF.sc + 4, s[1] + 4); } }
   });
   if (head){ const q = cart(head.r, head.t), s = M(q[0], q[1], headL), x = s[0], y = s[1];
     c.strokeStyle = '#ffb38a'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 14, y); c.lineTo(x + 14, y); c.moveTo(x, y - 14); c.lineTo(x, y + 14); c.stroke();
@@ -2019,7 +2057,7 @@ function frame(){
   if (T >= TL.s5 + 1.2 && G.crossings && G.crossings.length) G.crossings.forEach(x => { const s = M(x.x, x.y, x.layer || 0); c.beginPath(); c.arc(s[0], s[1], 9, 0, TAU); c.strokeStyle = '#ff2d2d'; c.lineWidth = 2; c.stroke(); });
   if (T >= TL.s6){ const f = Math.min(1, (T - TL.s6) / 0.8), ok = G.pass; c.globalAlpha = f; c.font = '600 15px Inter,"Noto Sans TC",sans-serif'; c.textAlign = 'center';
     const msg = ok ? '佈線完成・設計規則全部通過' : `佈線完成・${G.drc.filter(d => !d.ok).length} 項設計規則未通過`, w = c.measureText(msg).width + 36;
-    c.fillStyle = ok ? 'rgba(29,122,70,.92)' : 'rgba(196,50,26,.92)'; c.fillRect(W / 2 - w / 2, H - 52, w, 32); c.fillStyle = '#fff'; c.fillText(msg, W / 2, H - 31); c.textAlign = 'start'; c.globalAlpha = 1; }
+    c.fillStyle = ok ? 'rgba(29,122,70,.92)' : 'rgba(196,50,26,.92)'; const by = H - 52 - (REC ? H * 0.1 : 0); c.fillRect(W / 2 - w / 2, by, w, 32); c.fillStyle = '#fff'; c.fillText(msg, W / 2, by + 21); c.textAlign = 'start'; c.globalAlpha = 1; }
   hud(st);
 }
 function drawVias(c, layer){ // layer：3D 時只畫「上端在這層」的過孔段
@@ -2028,7 +2066,7 @@ function drawVias(c, layer){ // layer：3D 時只畫「上端在這層」的過�
     if (is3){ const sp = (v.phys || [[Math.min(v.from || 0, v.to || 0), Math.max(v.from || 0, v.to || 0)]]).filter(([a, b]) => a !== b && a === layer); if (!sp.length) return;
       sp.forEach(([a, b]) => { const A = M(q[0], q[1], a), B = M(q[0], q[1], a + (b - a) * f); c.strokeStyle = col; c.lineWidth = Math.max(1.4, pad * 2 * XF.sc * 0.8); c.lineCap = 'round'; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); c.lineCap = 'butt'; }); return; }
     const s = M(q[0], q[1], 0), r = Math.max(1.6, pad * XF.sc) * (f < 1 ? 1 + 1.5 * (1 - f) : 1);
-    c.beginPath(); c.arc(s[0], s[1], r, 0, TAU); c.fillStyle = col; c.globalAlpha = f < 1 ? 0.5 + 0.5 * f : 1; c.fill(); c.beginPath(); c.arc(s[0], s[1], Math.max(0.6, P.drill / 2 * XF.sc), 0, TAU); c.fillStyle = '#14181d'; c.fill(); c.globalAlpha = 1; });
+    c.beginPath(); c.arc(s[0], s[1], r, 0, TAU); c.fillStyle = col; c.globalAlpha = f < 1 ? 0.5 + 0.5 * f : 1; c.fill(); c.beginPath(); c.arc(s[0], s[1], Math.max(0.6, P.drill / 2 * XF.sc), 0, TAU); c.fillStyle = PAL.bg; c.fill(); c.globalAlpha = 1; });
 }
 
 /* ---------- 側欄與 HUD ---------- */
@@ -2093,6 +2131,75 @@ cv.addEventListener('dblclick', () => { view = {s: 1, cx: 0, cy: 0}; ANG = {az: 
 document.querySelectorAll('#ar_mode button').forEach(b => b.addEventListener('click', () => { MODE = b.dataset.m; document.querySelectorAll('#ar_mode button').forEach(x => x.setAttribute('aria-pressed', x === b)); view = {s: 1, cx: 0, cy: 0};
   $('zm').textContent = MODE === '3d' ? '拖曳旋轉・Shift＋拖曳平移・滾輪縮放・雙擊還原・Esc 關閉' : '滾輪縮放・拖曳平移・雙擊還原・Esc 關閉'; bakeReset(); frame(); }));
 
+/* ---------- 輸出影片（離屏畫布逐格繪製＋MediaRecorder） ---------- */
+const VFMT = [['video/mp4;codecs=avc1.640028','mp4'],['video/mp4;codecs=avc1','mp4'],['video/mp4','mp4'],['video/webm;codecs=vp9','webm'],['video/webm;codecs=vp8','webm'],['video/webm','webm']]
+  .filter(([m]) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
+const VOK = VFMT.length > 0 && !!HTMLCanvasElement.prototype.captureStream;
+(function(){ const s = $('vFmt'), seen = new Set(); VFMT.forEach(([m, e]) => { if (seen.has(e)) return; seen.add(e); s.add(new Option(e.toUpperCase(), m)); });
+  if (!VOK){ $('vGo').disabled = true; $('vMsg').textContent = '這個瀏覽器不支援錄製影片，請改用 Chrome、Edge 或 Firefox。'; } })();
+let REC = null;
+function hudVideo(c){ // 影片內的文字資訊（畫面上的 HTML 標籤不會被錄進去）
+  const st = TL.stages[stageAt(T)], pad = Math.round(H * 0.03), fz = Math.max(12, Math.round(H / 46));
+  c.textBaseline = 'top'; c.textAlign = 'start';
+  c.fillStyle = PAL.lab; c.font = `600 ${fz}px Inter,"Noto Sans TC",sans-serif`; c.fillText('PCB Winding Auto-Routing', pad, pad);
+  c.font = `500 ${Math.round(fz * 0.85)}px "JetBrains Mono",monospace`; c.fillText($('title').textContent, pad, pad + fz * 1.4);
+  c.fillStyle = PAL.txt; c.font = `700 ${Math.round(fz * 1.7)}px Inter,"Noto Sans TC",sans-serif`; c.fillText(st.name, pad, pad + fz * 3);
+  c.fillStyle = PAL.lab; c.font = `500 ${Math.round(fz * 0.9)}px "JetBrains Mono",monospace`; c.fillText(st.sub || '', pad, pad + fz * 5.1);
+  // 層別
+  const curG = TL.groups.findIndex(gr => T >= gr.t0 && T < gr.t1), bw = fz * 2.6, bh = fz * 1.35;
+  for (let i = 0; i < P.L; i++){ const x = W - pad - bw, y = pad + i * (bh + 4), on = curG >= 0 && TL.groups[curG].layers.includes(i), done = TL.groups.some(gr => T >= gr.t1 && gr.layers.includes(i));
+    c.fillStyle = on ? '#e8590c' : 'rgba(127,137,148,.12)'; c.fillRect(x, y, bw, bh); c.strokeStyle = on ? '#e8590c' : PAL.dash; c.lineWidth = 1; c.strokeRect(x + .5, y + .5, bw - 1, bh - 1);
+    c.fillStyle = on ? '#fff' : done ? PAL.txt : PAL.dash; c.font = `600 ${Math.round(fz * 0.8)}px "JetBrains Mono",monospace`; c.textAlign = 'center'; c.fillText('L' + (i + 1), x + bw / 2, y + bh * 0.2); c.textAlign = 'start'; }
+  // 圖例
+  const lg = [['A 相', PHEX[0]], ['B 相', PHEX[1]], ['C 相', PHEX[2]], ['盲孔', VCOL.blind], ['通孔', VCOL.through]]; let lx = pad; const ly = H - pad - fz * 3.2;
+  c.font = `500 ${Math.round(fz * 0.8)}px Inter,"Noto Sans TC",sans-serif`;
+  lg.forEach(([t, col]) => { c.fillStyle = col; c.fillRect(lx, ly + 2, fz * 0.7, fz * 0.7); c.fillStyle = PAL.lab; c.fillText(t, lx + fz, ly); lx += fz + c.measureText(t).width + fz; });
+  // 進度條
+  const by = H - pad - fz * 0.9, bx = pad, bwid = W - 2 * pad;
+  c.fillStyle = 'rgba(127,137,148,.25)'; c.fillRect(bx, by, bwid, 4); c.fillStyle = '#e8590c'; c.fillRect(bx, by, bwid * T / TL.T, 4);
+  TL.stages.forEach(s => { c.fillStyle = PAL.dash; c.fillRect(bx + bwid * s.t0 / TL.T, by - 4, 1, 12); });
+  c.fillStyle = PAL.lab; c.font = `500 ${Math.round(fz * 0.75)}px "JetBrains Mono",monospace`; c.textAlign = 'right'; c.fillText(`${T.toFixed(1)} / ${TL.T.toFixed(1)} s`, W - pad, by - fz * 1.3); c.textAlign = 'start';
+  c.textBaseline = 'alphabetic';
+}
+async function saveBlob(blob, name){
+  const ns = typeof dlns === 'function' ? await dlns() : null;
+  if (ns){ try { await ns.save({filename: name, data: blob}); return '已輸出 ' + name; } catch (e) { return e && e.code === 'declined' ? '已取消下載' : '無法下載：' + ((e && e.code) || e); } }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000); return '已輸出 ' + name;
+}
+async function recordVideo(){
+  if (REC || !VOK) return;
+  const speed = +$('vSpeed').value, bg = document.querySelector('input[name=ar_vBg]:checked').value, [vw, vh] = $('vRes').value.split('x').map(Number), mime = $('vFmt').value, ext = VFMT.find(f => f[0] === mime)[1], fps = 30;
+  pause(); const keep = {cv, ctx, W, H, DPR, T, view: Object.assign({}, view), pal: PAL === PALS.light ? 'light' : 'dark'};
+  const rc = document.createElement('canvas'); rc.width = vw; rc.height = vh;
+  cv = rc; ctx = rc.getContext('2d'); W = vw; H = vh; DPR = 1; setPal(bg); view = {s: 1, cx: 0, cy: 0}; bakeReset();
+  const stream = rc.captureStream(0), track = stream.getVideoTracks()[0], chunks = [];
+  const rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: vw >= 1900 ? 12e6 : 6e6});
+  REC = {cancel: false}; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(r => rec.onstop = r);
+  $('vGo').hidden = true; $('vStop').hidden = false; $('vProg').hidden = false; $('vMsg').textContent = '錄製中…請保持此分頁在前景。';
+  const n = Math.ceil(TL.T / speed * fps) + fps, t0 = performance.now();
+  rec.start(1000);
+  for (let k = 0; k <= n && !REC.cancel; k++){
+    T = Math.min(TL.T, k * speed / fps); frame(); hudVideo(ctx);
+    if (track.requestFrame) track.requestFrame();
+    $('vBar').style.width = (k / n * 100).toFixed(1) + '%'; $('vPct').textContent = `${Math.round(k / n * 100)}%`;
+    const wait = t0 + (k + 1) * 1000 / fps - performance.now(); await new Promise(r => setTimeout(r, Math.max(0, wait)));
+  }
+  rec.stop(); await stopped; track.stop();
+  const cancelled = REC.cancel; REC = null;
+  cv = keep.cv; ctx = keep.ctx; W = keep.W; H = keep.H; DPR = keep.DPR; view = keep.view; setPal(keep.pal); T = keep.T; bakeReset(); frame();
+  $('vGo').hidden = false; $('vStop').hidden = true; $('vProg').hidden = true;
+  if (cancelled){ $('vMsg').textContent = '已取消錄製。'; return; }
+  const blob = new Blob(chunks, {type: mime.split(';')[0]}), name = `PCBWAR_${KEY}_${P.P * 2}P_L${P.L}_${speed}x_${bg === 'light' ? '淺色' : '深色'}.${ext}`;
+  $('vMsg').textContent = `影片 ${(blob.size / 1048576).toFixed(1)} MB，` + await saveBlob(blob, name);
+}
+$('vidBtn').onclick = e => { e.stopPropagation(); $('vid').hidden = !$('vid').hidden; if (!$('vid').hidden){ const s = $('vSpeed'); s.value = $('speed').value; $('vEst').textContent = estText(); } };
+const estText = () => { const sp = +$('vSpeed').value; return `影片長度約 ${(TL.T / sp + 1).toFixed(1)} 秒，錄製需要同樣的時間。視角沿用目前的「${MODE === '3d' ? '3D 疊層' : '俯視'}」。`; };
+$('vSpeed').onchange = () => $('vEst').textContent = estText();
+$('vGo').onclick = () => recordVideo();
+$('vStop').onclick = () => { if (REC) REC.cancel = true; };
+$('vX').onclick = () => { if (!REC) $('vid').hidden = true; };
+
 let ro = null;
 function open(p, key, title){
   P0 = p; KEY = key; $('ov').hidden = false; document.body.style.overflow = 'hidden'; $('title').textContent = title || '';
@@ -2100,7 +2207,7 @@ function open(p, key, title){
   if (!ro && window.ResizeObserver){ ro = new ResizeObserver(() => { if (!$('ov').hidden) resize(); }); ro.observe($('stage')); }
   $('close').focus();
 }
-function close(){ pause(); $('ov').hidden = true; document.body.style.overflow = ''; }
+function close(){ if (REC) REC.cancel = true; $('vid').hidden = true; pause(); $('ov').hidden = true; document.body.style.overflow = ''; }
 $('close').onclick = close;
 window.addEventListener('resize', () => { if (!$('ov').hidden) resize(); });
 return {open, close};
