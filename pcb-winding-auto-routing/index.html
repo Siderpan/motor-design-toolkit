@@ -185,9 +185,11 @@ button.info:hover,button.info[aria-expanded=true]{background:var(--pri);border-c
 #arOv ol.ar-stages li.on{color:var(--ink);font-weight:600}
 #arOv ol.ar-stages li.on::before{background:var(--acc);border-color:var(--acc);color:#fff}
 #arOv ol.ar-stages li em{font:500 11px var(--mono);color:var(--faint);font-style:normal}
-#arOv .ar-log{font:11.5px/1.55 var(--mono);color:var(--mute);height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-#arOv .ar-log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#arOv .ar-log div:last-child{color:var(--ink)}
+#arOv .ar-log{font:12px/1.6 var(--mono);color:var(--ink);height:190px;overflow-y:auto;padding-right:4px}
+#arOv .ar-log div{white-space:normal;overflow-wrap:anywhere;padding:1px 0 1px 1.2em;text-indent:-1.2em;color:var(--mute)}
+#arOv .ar-log div:last-child{color:var(--ink);font-weight:600}
+#arOv .ar-mode{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;border:1px solid #2c343d;border-radius:var(--r);overflow:hidden;background:#1b2027}
+#arOv .ar-mode button{height:28px;padding:0 14px;border:0;border-right:1px solid #2c343d;background:transparent;color:#c3ccd5;font:500 12px Inter,"Noto Sans TC",sans-serif;cursor:pointer}#arOv .ar-mode button:last-child{border-right:0}#arOv .ar-mode button:hover{background:#232a32}#arOv .ar-mode button[aria-pressed=true]{background:var(--pri);color:#fff}
 #arOv .ar-log .ok{color:var(--ok)}
 #arOv .ar-log .bad{color:var(--bad)}
 #arOv .ar-kv{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line2);border-left:1px solid var(--line2)}
@@ -244,7 +246,7 @@ main,aside{overflow-y:auto;min-height:0}
   <button id="arBtn" class="thm arb" type="button" title="播放目前設計的自動佈線過程"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7-4.5z"/></svg>自動佈線動畫</button>
   <span id="cadWrap" class="cadw"><button id="cadBtn" class="thm cad" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5v1h11v-1"/></svg>輸出 CAD 檔 ▾</button><div id="cadMenu" class="cadm" hidden></div></span>
   <button id="theme" class="thm" type="button" aria-label="切換深色／淺色"></button>
-  <span class="ver">v0.18</span>
+  <span class="ver">v0.19</span>
 </header>
 <div class="wrap">
 <main>
@@ -419,7 +421,8 @@ main,aside{overflow-y:auto;min-height:0}
         <div class="ar-hud"><div class="ar-st" id="ar_hudT"></div><div class="ar-sub" id="ar_hudS"></div></div>
         <div class="ar-lay" id="ar_lay"></div>
         <div class="ar-coord" id="ar_coord"></div>
-        <div class="ar-zm">滾輪縮放・拖曳平移・雙擊還原・Esc 關閉</div>
+        <div class="ar-zm" id="ar_zm">滾輪縮放・拖曳平移・雙擊還原・Esc 關閉</div>
+        <div class="ar-mode" id="ar_mode" role="group" aria-label="視角"><button type="button" data-m="top" aria-pressed="true">俯視</button><button type="button" data-m="3d" aria-pressed="false">3D 疊層</button></div>
       </div>
       <div class="ar-bar">
         <div class="ar-tb"><button id="ar_bPrev" title="上一階段（←）" aria-label="上一階段">⏮</button><button id="ar_bPlay" class="ar-play" title="播放／暫停（空白鍵）" aria-label="播放或暫停">▶</button><button id="ar_bNext" title="下一階段（→）" aria-label="下一階段">⏭</button></div>
@@ -439,7 +442,7 @@ main,aside{overflow-y:auto;min-height:0}
 
 <div id="infoPop" class="infop" role="dialog" aria-modal="false" hidden><div class="ih"><b id="infoT"></b><button type="button" id="infoX" aria-label="關閉">✕</button></div><div id="infoB" class="ib"></div></div>
 </div>
-<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.18</footer>
+<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.19</footer>
 <script>
 // ===== PCB 定子繞組產生器：核心計算（單位：mm、Ω、T、N·m） =====
 const TAU = Math.PI * 2;
@@ -1870,7 +1873,7 @@ function build(){
   const s0 = stage('板框與分區', 2.2, `外徑 ${(G.cn.rOuter * 2).toFixed(1)} mm・有效區 Ri ${P.Ri}～Ro ${P.Ro}`);
   // 2 槽位
   const tag0 = G.traces.length ? G.traces[0].layer : 'top', hasCoil = G.traces.some(tr => tr.coil != null);
-  const coils = {}; G.traces.forEach((tr, i) => { if (tr.kind !== 'active') return; if (!hasCoil){ if (tr.layer !== tag0) return; tr._cid = 'b' + i; } const id = hasCoil ? tr.coil : tr._cid; if (id == null) return; const c = coils[id] = coils[tr.coil] || {ph: tr.ph, sx: 0, sy: 0, n: 0}; tr.pts.forEach(q => { c.sx += Math.cos(q.t); c.sy += Math.sin(q.t); c.n++; }); });
+  const coils = {}; G.traces.forEach((tr, i) => { if (tr.kind !== 'active') return; if (!hasCoil){ if (tr.layer !== tag0) return; tr._cid = 'b' + i; } const id = hasCoil ? tr.coil : tr._cid; if (id == null) return; const c = coils[id] = coils[id] || {ph: tr.ph, sx: 0, sy: 0, n: 0}; tr.pts.forEach(q => { c.sx += Math.cos(q.t); c.sy += Math.sin(q.t); c.n++; }); });
   const clist = Object.entries(coils).map(([k, c]) => ({coil: k, ph: c.ph, t: Math.atan2(c.sy, c.sx)})).sort((a, b) => ((a.t + TAU) % TAU) - ((b.t + TAU) % TAU));
   const s1 = stage('磁極與線圈配置', 2.6, `${2 * P.P} 極・${hasCoil ? clist.length + ' 個線圈' : clist.length + ' 組有效導體'}・三相分配`);
   // 3 佈線：依層組、相、線圈
@@ -1906,104 +1909,126 @@ function build(){
   drawStages(); drawTicks(); layersChips(); bakeReset(); logReset(); setT(0); kvShow(false);
 }
 
-/* ---------- 畫布 ---------- */
-const cv = $('cv'), ctx = cv.getContext('2d'); let W = 0, H = 0, DPR = 1, view = {s: 1, cx: 0, cy: 0};
+/* ---------- 畫布（俯視／3D 疊層共用：M(x, y, 層) → 螢幕座標） ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d'); let W = 0, H = 0, DPR = 1, view = {s: 1, cx: 0, cy: 0}, MODE = 'top', ANG = {az: -32, el: 36};
 const bake = []; let bakeIdx = 0, bakeT = -1;
 function resize(){
   const r = $('stage').getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); bakeReset(); frame();
 }
-function xf(){ const R = (G ? G.cn.rOuter : 40) + 2.5, sc = Math.min(W, H) / (2 * R) * view.s; return {sc, ox: W / 2 - view.cx * sc, oy: H / 2 + view.cy * sc}; }
+function xf(){
+  const R = (G ? G.cn.rOuter : 40) + 2.5, L = P ? P.L : 1;
+  if (MODE === 'top'){ const sc = Math.min(W, H) / (2 * R) * view.s; return {sc, ox: W / 2 - view.cx * sc, oy: H / 2 + view.cy * sc, ex: 0}; }
+  const el = ANG.el * Math.PI / 180, ex = R * 0.16, zT = (L - 1) * ex + R * 0.25;
+  const sc = Math.min(W / (2 * R), H / (2 * R * Math.sin(el) + zT * Math.cos(el) + 6)) * 0.95 * view.s;
+  return {sc, ox: W / 2 - view.cx * sc, oy: H / 2 + view.cy * sc + ((L - 1) * ex * Math.cos(el) * sc) / 2, ex};
+}
+let XF = null;
+const zOf = i => (P.L - 1 - i) * XF.ex;
+function M(x, y, i, dz){ // 俯視時忽略層
+  const X = XF; if (MODE === 'top') return [X.ox + x * X.sc, X.oy - y * X.sc];
+  const az = ANG.az * Math.PI / 180, el = ANG.el * Math.PI / 180, ca = Math.cos(az), sa = Math.sin(az);
+  const x1 = x * ca - y * sa, y1 = x * sa + y * ca, z = zOf(i) + (dz || 0);
+  return [X.ox + x1 * X.sc, X.oy - (y1 * Math.sin(el) + z * Math.cos(el)) * X.sc];
+}
 function bakeReset(){
-  bake.length = 0; if (!G) return;
-  const n = TL ? TL.groups.length : 0; for (let i = 0; i < n; i++){ const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; bake.push(c); }
+  bake.length = 0; if (!G || !P) return;
+  for (let i = 0; i < P.L; i++){ const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; bake.push(c); }
   bakeIdx = 0; bakeT = -1;
 }
-function pathPoly(c, pts, X){ c.beginPath(); pts.forEach((q, i) => { const x = X.ox + q[0] * X.sc, y = X.oy - q[1] * X.sc; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); }
+function poly(c, pts, i, dz){ c.beginPath(); pts.forEach((q, k) => { const s = M(q[0], q[1], i, dz); k ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); }); c.closePath(); }
 function bakeTo(T){
   if (T < bakeT) bakeReset();
-  const X = xf();
   while (bakeIdx < TL.ev.length){
-    const e = TL.ev[bakeIdx]; if (e.t1 > T) { if (e.type === 'trace' && e.t0 <= T) {} break; }
-    if (e.type === 'trace'){ const c = bake[e.g].getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = PHEX[e.tr.ph] || '#888'; pathPoly(c, outline(e.tr), X); c.fill(); }
+    const e = TL.ev[bakeIdx]; if (e.t1 > T) break;
+    if (e.type === 'trace'){ const ol = outline(e.tr); TL.groups[e.g].layers.forEach(i => { const c = bake[i].getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = PHEX[e.tr.ph] || '#888'; poly(c, ol, i); c.fill(); }); }
     bakeIdx++;
   }
   bakeT = T;
 }
-// 時間軸上事件不是完全依 t1 排序（同時開始的接線、過孔），烘焙只處理走線；其他每幀直接畫
 let T = 0, playing = false, last = 0;
 function stageAt(t){ const s = TL.stages; for (let i = 0; i < s.length; i++) if (t < s[i].t1) return i; return s.length - 1; }
-function ring(c, X, r, col, w, dash, frac = 1){ c.beginPath(); c.arc(X.ox, X.oy, r * X.sc, -Math.PI / 2, -Math.PI / 2 + TAU * frac); c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); }
+const circ = (r, n = 96, a0 = 0, a1 = TAU) => Array.from({length: n + 1}, (_, k) => { const a = a0 + (a1 - a0) * k / n; return [r * Math.cos(a), r * Math.sin(a)]; });
+function ringAt(c, r, i, col, w, dash, frac = 1, dz){ const pts = circ(r, 120, Math.PI / 2, Math.PI / 2 - TAU * frac); c.beginPath(); pts.forEach((q, k) => { const s = M(q[0], q[1], i, dz); k ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); }); c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); }
+function annulus(c, r1, r2, i, fill, dz){ const a = circ(r2), b = circ(r1).reverse(); c.beginPath(); a.forEach((q, k) => { const s = M(q[0], q[1], i, dz); k ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); }); c.closePath(); b.forEach((q, k) => { const s = M(q[0], q[1], i, dz); k ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); }); c.closePath(); c.fillStyle = fill; c.fill('evenodd'); }
 function frame(){
   if (!G || !W) return;
-  const c = ctx, X = xf(), st = stageAt(T), S = TL.stages;
+  XF = xf(); const c = ctx, st = stageAt(T), cn = G.cn, L = P.L, is3 = MODE === '3d', topI = 0, botI = L - 1;
   c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = '#14181d'; c.fillRect(0, 0, W, H);
-  // 格線
-  c.strokeStyle = '#1a1f25'; c.lineWidth = 1; const gs = 24; c.beginPath(); for (let x = (X.ox % gs); x < W; x += gs){ c.moveTo(x, 0); c.lineTo(x, H); } for (let y = (X.oy % gs); y < H; y += gs){ c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
-  // 1 板框
-  const f0 = Math.min(1, Math.max(0, (T - TL.s0) / 1.6)), cn = G.cn;
-  if (f0 > 0){
-    const za = Math.min(cn.za, cn.zb), zb = Math.max(cn.za, cn.zb);
-    c.globalAlpha = Math.min(1, f0 * 1.5);
-    c.beginPath(); c.arc(X.ox, X.oy, P.Ro * X.sc, 0, TAU); c.arc(X.ox, X.oy, P.Ri * X.sc, 0, TAU, true); c.fillStyle = 'rgba(255,255,255,.06)'; c.fill();
-    c.beginPath(); c.arc(X.ox, X.oy, zb * X.sc, 0, TAU); c.arc(X.ox, X.oy, za * X.sc, 0, TAU, true); c.fillStyle = 'rgba(255,255,255,.035)'; c.fill();
-    c.globalAlpha = 1;
-    ring(c, X, cn.rOuter, '#c3ccd5', 1.4, null, f0); if (cn.rInner > 0) ring(c, X, cn.rInner, '#c3ccd5', 1.4, null, f0);
-    [P.Re, P.Ro, P.Ri, P.Rb].forEach(r => ring(c, X, r, '#7d8a97', 1, [5, 4], f0));
-    if (f0 >= 1 && st <= 1){ c.font = '11px "JetBrains Mono",monospace'; c.fillStyle = '#8d98a4';
-      [['Ro', P.Ro], ['Ri', P.Ri], ['外緣', P.Re], ['內緣', P.Rb]].forEach(([n, r], i) => c.fillText(`${n} ${r}`, X.ox + r * X.sc * Math.cos(-0.5 - i * 0.12) + 4, X.oy + r * X.sc * Math.sin(-0.5 - i * 0.12))); }
-  }
-  // 2 磁極與線圈配置
-  const f1 = Math.min(1, Math.max(0, (T - TL.s1) / 2.2));
-  if (f1 > 0){
-    const np = 2 * P.P, rr = (cn.rOuter + 1.2) * X.sc;
-    for (let k = 0; k < np; k++){ const a0 = -Math.PI / np + k * TAU / np, a1 = a0 + TAU / np; if (k / np > f1 * 1.4) break;
-      c.beginPath(); c.arc(X.ox, X.oy, rr, -a1, -a0); c.strokeStyle = k % 2 ? 'rgba(90,168,255,.55)' : 'rgba(255,107,90,.55)'; c.lineWidth = 5; c.stroke();
-      if (X.sc * (cn.rOuter) * TAU / np > 26){ const am = (a0 + a1) / 2; c.fillStyle = '#aab4bf'; c.font = '600 10px Inter,sans-serif'; c.textAlign = 'center'; c.fillText(k % 2 ? 'S' : 'N', X.ox + (rr + 11) * Math.cos(-am), X.oy + (rr + 11) * Math.sin(-am) + 3.5); c.textAlign = 'start'; } }
-    if (G.teeth) G.teeth.forEach((tt, i) => { if (i / G.teeth.length > f1 * 1.2) return; pathPoly(c, tt.poly, X); c.fillStyle = 'rgba(107,118,130,.55)'; c.fill(); c.strokeStyle = '#c3ccd5'; c.lineWidth = 1; c.stroke(); });
-    if (st < 3){ const rm = (P.Ri + P.Ro) / 2;
-      TL.clist.forEach((cc, i) => { const fi = Math.min(1, Math.max(0, f1 * TL.clist.length * 1.15 - i)); if (fi <= 0) return;
-        const x = X.ox + rm * X.sc * Math.cos(cc.t), y = X.oy - rm * X.sc * Math.sin(cc.t), r = 7 * (0.6 + 0.4 * fi);
-        c.globalAlpha = fi; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = PHEX[cc.ph]; c.fill(); c.fillStyle = '#14181d'; c.font = '700 9px Inter,sans-serif'; c.textAlign = 'center'; c.fillText('ABC'[cc.ph], x, y + 3); c.textAlign = 'start'; c.globalAlpha = 1; }); }
-  }
-  // 3 走線：已完成者畫在層畫布，進行中者即時畫
+  c.strokeStyle = '#1a1f25'; c.lineWidth = 1; const gs = 24; c.beginPath(); for (let x = 0; x < W; x += gs){ c.moveTo(x, 0); c.lineTo(x, H); } for (let y = 0; y < H; y += gs){ c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
+  const f0 = Math.min(1, Math.max(0, (T - TL.s0) / 1.6)), f1 = Math.min(1, Math.max(0, (T - TL.s1) / 2.2));
   bakeTo(T);
   const curG = TL.groups.findIndex(gr => T >= gr.t0 && T < gr.t1), routing = curG >= 0;
-  const order = TL.groups.map((gr, i) => i).reverse();   // 先畫後面的層組，最上層最後
-  order.forEach(i => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = routing ? (i === curG ? 1 : 0.32) : (T >= TL.s5 ? 0.9 : 0.85); c.drawImage(bake[i], 0, 0); c.restore(); });
-  c.setTransform(DPR, 0, 0, DPR, 0, 0);
-  let head = null, headTr = null;
-  for (let k = bakeIdx; k < TL.ev.length; k++){ const e = TL.ev[k]; if (e.type !== 'trace') continue; if (e.t0 > T) break; if (e.t1 <= T) continue;
-    const pr = partial(e.tr, (T - e.t0) / (e.t1 - e.t0)); c.fillStyle = PHEX[e.tr.ph]; pathPoly(c, outline(pr.tr), X); c.fill(); head = pr.head; headTr = e.tr; }
-  // 4 過孔、5 接線
-  const pad = (P.drill + 2 * P.ring) / 2;
+  const layerAlpha = i => routing ? (TL.groups[curG].layers.includes(i) ? 1 : 0.3) : (T >= TL.s5 ? 0.92 : 0.85);
+  // 進行中的走線
+  const live = []; for (let k = bakeIdx; k < TL.ev.length; k++){ const e = TL.ev[k]; if (e.type !== 'trace') continue; if (e.t0 > T) break; if (e.t1 <= T) continue; live.push({e, pr: partial(e.tr, (T - e.t0) / (e.t1 - e.t0))}); }
+  // 依層由下而上：底板、已完成走線、進行中走線、從這層往上的過孔
+  const za = Math.min(cn.za, cn.zb), zb = Math.max(cn.za, cn.zb);
+  const planes = is3 ? Array.from({length: L}, (_, k) => L - 1 - k) : [null];
+  planes.forEach(i => {
+    const li = i == null ? 0 : i;
+    if (f0 > 0){ c.globalAlpha = Math.min(1, f0 * 1.5);
+      annulus(c, P.Ri, P.Ro, li, is3 ? 'rgba(255,255,255,.045)' : 'rgba(255,255,255,.06)'); annulus(c, za, zb, li, 'rgba(255,255,255,.03)'); c.globalAlpha = 1;
+      ringAt(c, cn.rOuter, li, '#c3ccd5', is3 ? 0.9 : 1.4, null, f0); if (cn.rInner > 0) ringAt(c, cn.rInner, li, '#c3ccd5', is3 ? 0.9 : 1.4, null, f0);
+      if (!is3) [P.Re, P.Ro, P.Ri, P.Rb].forEach(r => ringAt(c, r, li, '#7d8a97', 1, [5, 4], f0));
+      if (is3 && f0 >= 1){ const s = M(cn.rOuter + 1.5, 0, li); c.fillStyle = '#8d98a4'; c.font = '600 10.5px "JetBrains Mono",monospace'; c.fillText('L' + (li + 1), s[0] + 4, s[1] + 3); } }
+    if (G.teeth && f1 > 0) G.teeth.forEach((tt, k) => { if (k / G.teeth.length > f1 * 1.2) return; poly(c, tt.poly, li); c.fillStyle = is3 ? 'rgba(11,14,17,.85)' : 'rgba(107,118,130,.55)'; c.fill(); c.strokeStyle = '#9aa5b1'; c.lineWidth = is3 ? 0.6 : 1; c.stroke(); });
+    const layersHere = i == null ? Array.from({length: L}, (_, k) => L - 1 - k) : [i];
+    layersHere.forEach(l => { if (!bake[l]) return; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = layerAlpha(l); c.drawImage(bake[l], 0, 0); c.restore(); });
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    live.forEach(({e, pr}) => { const ls = TL.groups[e.g].layers; layersHere.forEach(l => { if (!ls.includes(l)) return; c.fillStyle = PHEX[e.tr.ph]; poly(c, outline(pr.tr), l); c.fill(); }); });
+    if (is3) drawVias(c, i);
+  });
+  if (!is3) drawVias(c, null);
+  // 3D：鐵芯齒（頂面高出板面）
+  if (is3 && G.teeth && f1 > 0) G.teeth.forEach((tt, k) => { if (k / G.teeth.length > f1 * 1.2) return; const up = XF.ex * 1.2, sp = tt.poly.filter((_, n) => n % 4 === 0);
+    c.strokeStyle = 'rgba(154,165,177,.35)'; c.lineWidth = 0.7; c.beginPath(); sp.forEach(q => { const a = M(q[0], q[1], topI, up), b = M(q[0], q[1], botI, -up); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); }); c.stroke();
+    poly(c, tt.poly, topI, up); c.fillStyle = 'rgba(107,118,130,.8)'; c.fill(); c.strokeStyle = '#dfe5ea'; c.lineWidth = 0.8; c.stroke(); });
+  // 磁極與線圈標示
+  if (f1 > 0){
+    const np = 2 * P.P, rr = cn.rOuter + 1.2, dz = is3 ? XF.ex * 1.6 : 0;
+    for (let k = 0; k < np; k++){ const a0 = -Math.PI / np + k * TAU / np, a1 = a0 + TAU / np; if (k / np > f1 * 1.4) break;
+      const pts = circ(rr, 16, a0, a1); c.beginPath(); pts.forEach((q, n) => { const s = M(q[0], q[1], topI, dz); n ? c.lineTo(s[0], s[1]) : c.moveTo(s[0], s[1]); });
+      c.strokeStyle = k % 2 ? 'rgba(90,168,255,.6)' : 'rgba(255,107,90,.6)'; c.lineWidth = 5; c.stroke();
+      if (XF.sc * rr * TAU / np > 26){ const am = (a0 + a1) / 2, s = M((rr + 2.2) * Math.cos(am), (rr + 2.2) * Math.sin(am), topI, dz); c.fillStyle = '#aab4bf'; c.font = '600 10px Inter,sans-serif'; c.textAlign = 'center'; c.fillText(k % 2 ? 'S' : 'N', s[0], s[1] + 3.5); c.textAlign = 'start'; } }
+    if (st < 3){ const rm = (P.Ri + P.Ro) / 2;
+      TL.clist.forEach((cc, i) => { const fi = Math.min(1, Math.max(0, f1 * TL.clist.length * 1.15 - i)); if (fi <= 0) return;
+        const s = M(rm * Math.cos(cc.t), rm * Math.sin(cc.t), topI, is3 ? XF.ex * 0.5 : 0), r = 7 * (0.6 + 0.4 * fi);
+        c.globalAlpha = fi; c.beginPath(); c.arc(s[0], s[1], r, 0, TAU); c.fillStyle = PHEX[cc.ph]; c.fill(); c.fillStyle = '#14181d'; c.font = '700 9px Inter,sans-serif'; c.textAlign = 'center'; c.fillText('ABC'[cc.ph], s[0], s[1] + 3); c.textAlign = 'start'; c.globalAlpha = 1; }); }
+  }
+  // 接線與焊盤（畫在其所在層；3D 時已在各層之後，簡化為最後畫）
+  let head = null, headL = 0;
+  live.forEach(({e, pr}) => { head = pr.head; headL = TL.groups[e.g].layers[0]; });
   TL.ev.forEach(e => {
     if (e.t0 > T) return; const f = Math.min(1, (T - e.t0) / (e.t1 - e.t0));
-    if (e.type === 'via'){ const q = cart(e.v.r, e.v.t), x = X.ox + q[0] * X.sc, y = X.oy - q[1] * X.sc, r = Math.max(1.6, pad * X.sc) * (f < 1 ? 1 + 1.5 * (1 - f) : 1);
-      c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = VCOL[e.v.kind || 'blind']; c.globalAlpha = f < 1 ? 0.5 + 0.5 * f : 1; c.fill(); c.beginPath(); c.arc(x, y, Math.max(0.6, P.drill / 2 * X.sc), 0, TAU); c.fillStyle = '#14181d'; c.fill(); c.globalAlpha = 1; }
-    else if (e.type === 'conn'){ const pr = partial(e.tr, f); c.fillStyle = e.tr.net === 'neutral' ? '#e9e9e9' : PHEX[e.tr.ph] || '#e9e9e9'; c.globalAlpha = 0.9; pathPoly(c, outline(pr.tr), X); c.fill(); c.globalAlpha = 1; if (f < 1){ head = pr.head; headTr = e.tr; } }
-    else if (e.type === 'pad'){ const q = cart(e.pd.r, e.pd.t), x = X.ox + q[0] * X.sc, y = X.oy - q[1] * X.sc;
-      c.beginPath(); c.arc(x, y, P.cnPad / 2 * X.sc * (0.4 + 0.6 * f), 0, TAU); c.fillStyle = '#e9e9e9'; c.fill(); c.beginPath(); c.arc(x, y, P.drill / 2 * X.sc, 0, TAU); c.fillStyle = '#14181d'; c.fill();
-      if (f >= 1 && e.pd.label){ c.fillStyle = '#e3e7ec'; c.font = '700 11px Inter,sans-serif'; c.fillText(e.pd.label, x + P.cnPad / 2 * X.sc + 4, y + 4); } }
+    if (e.type === 'conn'){ const pr = partial(e.tr, f); c.fillStyle = e.tr.net === 'neutral' ? '#e9e9e9' : PHEX[e.tr.ph] || '#e9e9e9'; c.globalAlpha = 0.92; poly(c, outline(pr.tr), e.tr.layer); c.fill(); c.globalAlpha = 1; if (f < 1){ head = pr.head; headL = e.tr.layer; } }
+    else if (e.type === 'pad'){ const q = cart(e.pd.r, e.pd.t), rp = P.cnPad / 2 * (0.4 + 0.6 * f);
+      if (is3){ const a = M(q[0], q[1], topI), b = M(q[0], q[1], botI); c.strokeStyle = '#e9e9e9'; c.lineWidth = Math.max(2, rp * XF.sc); c.lineCap = 'round'; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.lineCap = 'butt'; }
+      const s = M(q[0], q[1], topI); c.beginPath(); c.arc(s[0], s[1], rp * XF.sc, 0, TAU); c.fillStyle = '#e9e9e9'; c.fill(); c.beginPath(); c.arc(s[0], s[1], P.drill / 2 * XF.sc, 0, TAU); c.fillStyle = '#14181d'; c.fill();
+      if (f >= 1 && e.pd.label){ c.fillStyle = '#e3e7ec'; c.font = '700 11px Inter,sans-serif'; c.fillText(e.pd.label, s[0] + P.cnPad / 2 * XF.sc + 4, s[1] + 4); } }
   });
-  // 筆頭（佈線頭）
-  if (head){ const q = cart(head.r, head.t), x = X.ox + q[0] * X.sc, y = X.oy - q[1] * X.sc;
+  if (head){ const q = cart(head.r, head.t), s = M(q[0], q[1], headL), x = s[0], y = s[1];
     c.strokeStyle = '#ffb38a'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 14, y); c.lineTo(x + 14, y); c.moveTo(x, y - 14); c.lineTo(x, y + 14); c.stroke();
     c.beginPath(); c.arc(x, y, 6, 0, TAU); c.stroke(); c.beginPath(); c.arc(x, y, 2.5, 0, TAU); c.fillStyle = '#ff8a3d'; c.fill();
-    $('coord').textContent = `X ${q[0].toFixed(3)}  Y ${q[1].toFixed(3)} mm   r ${head.r.toFixed(2)}  θ ${(((head.t * 180 / Math.PI) % 360 + 360) % 360).toFixed(1)}°`; }
+    $('coord').textContent = `L${headL + 1}   X ${q[0].toFixed(3)}  Y ${q[1].toFixed(3)} mm   r ${head.r.toFixed(2)}  θ ${(((head.t * 180 / Math.PI) % 360 + 360) % 360).toFixed(1)}°`; }
   else $('coord').textContent = '';
-  // 6 DRC 掃描
-  if (T >= TL.s5 && T < TL.s5 + 2.4){ const a = (T - TL.s5) / 2.4 * TAU, R = cn.rOuter * X.sc;
-    const gr = c.createConicGradient ? c.createConicGradient(-Math.PI / 2 + a - 0.6, X.ox, X.oy) : null;
-    c.beginPath(); c.moveTo(X.ox, X.oy); c.arc(X.ox, X.oy, R, -Math.PI / 2 + a - 0.6, -Math.PI / 2 + a); c.closePath();
-    if (gr){ gr.addColorStop(0, 'rgba(76,195,138,0)'); gr.addColorStop(0.0955, 'rgba(76,195,138,.28)'); gr.addColorStop(0.1, 'rgba(76,195,138,0)'); c.fillStyle = gr; } else c.fillStyle = 'rgba(76,195,138,.15)'; c.fill();
-    c.beginPath(); c.moveTo(X.ox, X.oy); c.lineTo(X.ox + R * Math.cos(-Math.PI / 2 + a), X.oy + R * Math.sin(-Math.PI / 2 + a)); c.strokeStyle = '#4cc38a'; c.lineWidth = 1.5; c.stroke(); }
-  if (T >= TL.s5 + 1.2 && G.crossings && G.crossings.length) G.crossings.forEach(x => { const px = X.ox + x.x * X.sc, py = X.oy - x.y * X.sc; c.beginPath(); c.arc(px, py, 9, 0, TAU); c.strokeStyle = '#ff2d2d'; c.lineWidth = 2; c.stroke(); });
-  // 完成：結果
+  // DRC 掃描（畫在頂層）
+  if (T >= TL.s5 && T < TL.s5 + 2.4){ const a = (T - TL.s5) / 2.4 * TAU, R = cn.rOuter, a0 = Math.PI / 2 - a + 0.6, a1 = Math.PI / 2 - a;
+    const wedge = [[0, 0]].concat(circ(R, 24, a0, a1)); poly(c, wedge, topI); c.fillStyle = 'rgba(76,195,138,.16)'; c.fill();
+    const e1 = M(R * Math.cos(a1), R * Math.sin(a1), topI), o = M(0, 0, topI); c.beginPath(); c.moveTo(o[0], o[1]); c.lineTo(e1[0], e1[1]); c.strokeStyle = '#4cc38a'; c.lineWidth = 1.5; c.stroke(); }
+  if (T >= TL.s5 + 1.2 && G.crossings && G.crossings.length) G.crossings.forEach(x => { const s = M(x.x, x.y, x.layer || 0); c.beginPath(); c.arc(s[0], s[1], 9, 0, TAU); c.strokeStyle = '#ff2d2d'; c.lineWidth = 2; c.stroke(); });
   if (T >= TL.s6){ const f = Math.min(1, (T - TL.s6) / 0.8), ok = G.pass; c.globalAlpha = f; c.font = '600 15px Inter,"Noto Sans TC",sans-serif'; c.textAlign = 'center';
     const msg = ok ? '佈線完成・設計規則全部通過' : `佈線完成・${G.drc.filter(d => !d.ok).length} 項設計規則未通過`, w = c.measureText(msg).width + 36;
     c.fillStyle = ok ? 'rgba(29,122,70,.92)' : 'rgba(196,50,26,.92)'; c.fillRect(W / 2 - w / 2, H - 52, w, 32); c.fillStyle = '#fff'; c.fillText(msg, W / 2, H - 31); c.textAlign = 'start'; c.globalAlpha = 1; }
   hud(st);
+}
+function drawVias(c, layer){ // layer：3D 時只畫「上端在這層」的過孔段
+  const pad = (P.drill + 2 * P.ring) / 2, is3 = MODE === '3d';
+  TL.ev.forEach(e => { if (e.type !== 'via' || e.t0 > T) return; const f = Math.min(1, (T - e.t0) / (e.t1 - e.t0)), v = e.v, q = cart(v.r, v.t), col = VCOL[v.kind || 'blind'];
+    if (is3){ const sp = (v.phys || [[Math.min(v.from || 0, v.to || 0), Math.max(v.from || 0, v.to || 0)]]).filter(([a, b]) => a !== b && a === layer); if (!sp.length) return;
+      sp.forEach(([a, b]) => { const A = M(q[0], q[1], a), B = M(q[0], q[1], a + (b - a) * f); c.strokeStyle = col; c.lineWidth = Math.max(1.4, pad * 2 * XF.sc * 0.8); c.lineCap = 'round'; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); c.lineCap = 'butt'; }); return; }
+    const s = M(q[0], q[1], 0), r = Math.max(1.6, pad * XF.sc) * (f < 1 ? 1 + 1.5 * (1 - f) : 1);
+    c.beginPath(); c.arc(s[0], s[1], r, 0, TAU); c.fillStyle = col; c.globalAlpha = f < 1 ? 0.5 + 0.5 * f : 1; c.fill(); c.beginPath(); c.arc(s[0], s[1], Math.max(0.6, P.drill / 2 * XF.sc), 0, TAU); c.fillStyle = '#14181d'; c.fill(); c.globalAlpha = 1; });
 }
 
 /* ---------- 側欄與 HUD ---------- */
@@ -2026,7 +2051,7 @@ function hud(st){
   kvShow(T >= TL.s6);
 }
 function logReset(){ $('log').innerHTML = ''; lastSt = -1; lastLogEv = -1; }
-function log(t, cls){ const d = document.createElement('div'); d.textContent = t; if (cls) d.className = cls; const L = $('log'); L.appendChild(d); while (L.children.length > 40) L.removeChild(L.firstChild); }
+function log(t, cls){ const d = document.createElement('div'); d.textContent = t; if (cls) d.className = cls; const L = $('log'); L.appendChild(d); while (L.children.length > 200) L.removeChild(L.firstChild); L.scrollTop = L.scrollHeight; }
 function logStage(i){ const s = TL.stages[i]; log(`▸ ${s.name}${s.sub ? '：' + s.sub : ''}`);
   if (i === TL.stages.length - 2) G.drc.forEach(d => log(`${d.ok ? '✓' : '✕'} ${d.msg}`, d.ok ? 'ok' : 'bad')); }
 function kvShow(on){
@@ -2056,13 +2081,17 @@ tl.addEventListener('pointerdown', e => { scrub = true; tl.setPointerCapture(e.p
 tl.addEventListener('pointermove', e => { if (scrub) seek(e); });
 tl.addEventListener('pointerup', () => scrub = false);
 document.addEventListener('keydown', e => { if ($('ov').hidden || e.target.matches('input,select')) return; if (e.key === 'Escape'){ close(); return; } if (e.code === 'Space'){ e.preventDefault(); playing ? pause() : play(); } if (e.key === 'ArrowRight') $('bNext').click(); if (e.key === 'ArrowLeft') $('bPrev').click(); });
-// 縮放平移
+// 縮放；拖曳：俯視平移、3D 旋轉（Shift＋拖曳平移）
 cv.addEventListener('wheel', e => { e.preventDefault(); const X = xf(), r = cv.getBoundingClientRect(), mx = (e.clientX - r.left - X.ox) / X.sc, my = -(e.clientY - r.top - X.oy) / X.sc;
   const ns = Math.min(80, Math.max(0.3, view.s * (e.deltaY < 0 ? 1.2 : 1 / 1.2))), k = view.s / ns; view.cx = mx - (mx - view.cx) * k; view.cy = my - (my - view.cy) * k; view.s = ns; bakeReset(); frame(); }, {passive: false});
-let drag = null; cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy}; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { if (!drag) return; const X = xf(); view.cx = drag.cx - (e.clientX - drag.x) / X.sc; view.cy = drag.cy + (e.clientY - drag.y) / X.sc; bakeReset(); frame(); });
+let drag = null; cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy, az: ANG.az, el: ANG.el, rot: MODE === '3d' && !e.shiftKey}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (drag.rot){ ANG.az = drag.az + dx * 0.4; ANG.el = Math.max(8, Math.min(90, drag.el + dy * 0.3)); } else { const X = xf(); view.cx = drag.cx - dx / X.sc; view.cy = drag.cy + dy / X.sc; }
+  bakeReset(); frame(); });
 cv.addEventListener('pointerup', () => drag = null);
-cv.addEventListener('dblclick', () => { view = {s: 1, cx: 0, cy: 0}; bakeReset(); frame(); });
+cv.addEventListener('dblclick', () => { view = {s: 1, cx: 0, cy: 0}; ANG = {az: -32, el: 36}; bakeReset(); frame(); });
+document.querySelectorAll('#ar_mode button').forEach(b => b.addEventListener('click', () => { MODE = b.dataset.m; document.querySelectorAll('#ar_mode button').forEach(x => x.setAttribute('aria-pressed', x === b)); view = {s: 1, cx: 0, cy: 0};
+  $('zm').textContent = MODE === '3d' ? '拖曳旋轉・Shift＋拖曳平移・滾輪縮放・雙擊還原・Esc 關閉' : '滾輪縮放・拖曳平移・雙擊還原・Esc 關閉'; bakeReset(); frame(); }));
 
 let ro = null;
 function open(p, key, title){
