@@ -77,7 +77,7 @@ button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
 .zm{color:var(--cvmute)}
 .fig{position:relative;min-height:300px;user-select:none;-webkit-user-select:none}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-#iso{cursor:grab;touch-action:none}#top,#sec,#wid{cursor:crosshair;touch-action:none}#top:active,#sec:active,#wid:active{cursor:move}#stairBox{display:none}#coreBox{display:none}#coreBox.on{display:block}#ntRow.off{display:none}#ldRow.off{display:none}.row.wide{grid-template-columns:auto minmax(0,1fr)}.row.wide select{font-size:12px}#stairBox.on{display:block}
+#iso{cursor:grab;touch-action:none}#top,#sec,#wid{cursor:crosshair;touch-action:none}#top:active,#sec:active,#wid:active{cursor:move}#stairBox{display:none}#coreBox{display:none}#ktRow.off,#areaRow.off{display:none}#coreBox.on{display:block}#ntRow.off{display:none}#ldRow.off{display:none}.row.wide{grid-template-columns:auto minmax(0,1fr)}.row.wide select{font-size:12px}#stairBox.on{display:block}
 #iso:active{cursor:grabbing}
 .views.solo{grid-template-columns:minmax(0,1fr)}
 .views.solo .view{display:none}
@@ -264,7 +264,7 @@ main,aside{overflow-y:auto;min-height:0}
   <button id="arBtn" class="thm arb" type="button" title="播放目前設計的自動佈線過程"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7-4.5z"/></svg>自動佈線動畫</button>
   <span id="cadWrap" class="cadw"><button id="cadBtn" class="thm cad" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5v1h11v-1"/></svg>輸出 CAD 檔 ▾</button><div id="cadMenu" class="cadm" hidden></div></span>
   <button id="theme" class="thm" type="button" aria-label="切換深色／淺色"></button>
-  <span class="ver">v0.20</span>
+  <span class="ver">v0.21</span>
 </header>
 <div class="wrap">
 <main>
@@ -372,7 +372,9 @@ main,aside{overflow-y:auto;min-height:0}
     </div>
   </details>
   <details class="grp" id="coreBox" open data-g="鐵芯齒"><summary>鐵芯齒<button type="button" class="info" data-info="coreBox" aria-label="鐵芯齒 說明">i</button></summary>
-    <label class="row"><span>齒寬比<button type="button" class="info" data-info="coreKt" aria-label="齒寬比 說明">i</button></span><input id="coreKt" type="number" step="0.05" min="0.2" max="0.85" value="0.5"><span></span></label>
+    <label class="row"><span>齒形控制<button type="button" class="info" data-info="coreMode" aria-label="齒形控制 說明">i</button></span><select id="coreMode"><option value="kt">齒寬比</option><option value="area">齒截面積</option></select><span></span></label>
+    <label class="row" id="ktRow"><span>齒寬比<button type="button" class="info" data-info="coreKt" aria-label="齒寬比 說明">i</button></span><input id="coreKt" type="number" step="0.05" min="0.2" max="0.85" value="0.5"><span></span></label>
+    <label class="row" id="areaRow"><span>齒截面積<button type="button" class="info" data-info="coreA" aria-label="齒截面積 說明">i</button></span><input id="coreA" type="number" step="1" min="1" value="90"><span>mm²</span></label>
     <label class="row"><span>銅箔與齒間隙<button type="button" class="info" data-info="coreClr" aria-label="銅箔與齒間隙 說明">i</button></span><input id="coreClr" type="number" step="0.05" min="0" value="0.3"><span>mm</span></label>
     <label class="row"><span>挖空銑刀半徑<button type="button" class="info" data-info="coreRr" aria-label="挖空銑刀半徑 說明">i</button></span><input id="coreRr" type="number" step="0.1" min="0" value="0.5"><span>mm</span></label>
   </details>
@@ -472,7 +474,7 @@ main,aside{overflow-y:auto;min-height:0}
 
 <div id="infoPop" class="infop" role="dialog" aria-modal="false" hidden><div class="ih"><b id="infoT"></b><button type="button" id="infoX" aria-label="關閉">✕</button></div><div id="infoB" class="ib"></div></div>
 </div>
-<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.20</footer>
+<footer><a href="https://claude.ai/artifact/4FcyoTstSdBuMZ5htudtKL">白板</a> · <a href="https://claude.ai/artifact/4uRtdFQ9PWSV14KAnZtekU">開發筆記</a> · v0.21</footer>
 <script>
 // ===== PCB 定子繞組產生器：核心計算（單位：mm、Ω、T、N·m） =====
 const TAU = Math.PI * 2;
@@ -635,30 +637,36 @@ function buildSpiral(p) {
 // 每個線圈繞一支鐵芯齒；齒在 PCB 上是挖空的孔。相鄰兩齒之間的銅區（槽）寬度固定（平行槽、梯形齒），
 // 兩個線圈各用槽的一半。奇數層由外往內繞，偶數層由內往外繞，兩層在最內圈角落以過孔相接。
 function coreGeom(p) {
-  const Q = Math.max(3, Math.round(p.Qs)), N = Math.max(1, Math.round(p.Nt)), Rm = (p.Ri + p.Ro) / 2;
-  const kt = Math.min(0.9, Math.max(0.1, p.coreKt)), bs = (1 - kt) * TAU * Rm / Q, hb = bs / 2;
+  const Q = Math.max(3, Math.round(p.Qs)), N = Math.max(1, Math.round(p.Nt)), Rm = (p.Ri + p.Ro) / 2, H = p.Ro - p.Ri;
+  let bs;
+  if (p.coreMode === 'area') {                                            // 由齒截面積反推槽寬（含銑刀圓角扣除，迭代兩次）
+    const Asec = Math.PI * (p.Ro * p.Ro - p.Ri * p.Ri) / Q;
+    bs = (Asec - p.coreA) / H;
+    for (let it = 0; it < 3; it++) { const A = polyArea(toothPoly(p, Q, bs / 2, 0, Math.max(0, p.coreRr))); bs += (A - p.coreA) / H; }
+  } else bs = (1 - Math.min(0.95, Math.max(0.05, p.coreKt))) * TAU * Rm / Q;
+  bs = Math.max(0.05, Math.min(TAU * p.Ri / Q - 0.05, bs));
+  const kt = 1 - bs * Q / (TAU * Rm), hb = bs / 2;
   const clr = Math.max(0, p.coreClr), s = p.s;
   const ws = (hb - clr - s / 2 - (N - 1) * s) / N;                         // 槽內導體寬
   const we = Math.min(3 * Math.max(ws, p.wmin), (p.Re - p.Ro - clr - N * s) / N);   // 外圈端部導體寬
   const wi = Math.min(3 * Math.max(ws, p.wmin), (p.Ri - p.Rb - clr - N * s) / N);   // 內圈端部導體寬
-  return { Q, N, kt, bs, hb, clr, ws, we, wi, Rm };
+  const At = polyArea(toothPoly(p, Q, hb, 0, Math.max(0, p.coreRr)));     // 實際齒截面積（含圓角）
+  return { Q, N, kt, bs, hb, clr, ws, we, wi, Rm, At };
+}
+function polyArea(P) { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; }
+function toothPoly(p, Q, hb, tc, rr) {
+  const fL = tc - Math.PI / Q, fR = tc + Math.PI / Q, tW = (R, f, d) => f + Math.asin(Math.max(-1, Math.min(1, d / R))), raw = [], K = 10;
+  for (let i = 0; i <= K; i++) { const R = p.Ri + (p.Ro - p.Ri) * i / K; raw.push(cart(R, tW(R, fL, hb))); }
+  const tOL = tW(p.Ro, fL, hb), tOR = tW(p.Ro, fR, -hb);
+  for (let i = 1; i < 16; i++) raw.push(cart(p.Ro, tOL + (tOR - tOL) * i / 16));
+  for (let i = K; i >= 0; i--) { const R = p.Ri + (p.Ro - p.Ri) * i / K; raw.push(cart(R, tW(R, fR, -hb))); }
+  const tIL = tW(p.Ri, fL, hb), tIR = tW(p.Ri, fR, -hb);
+  for (let i = 15; i > 0; i--) raw.push(cart(p.Ri, tIL + (tIR - tIL) * i / 16));
+  return rr > 0 ? roundPoly(raw, rr) : raw;
 }
 function coreTeeth(p) { // 齒位挖空外形（含銑刀圓角），回傳 [{tc, poly:[[x,y]...]}]
-  const G = coreGeom(p), out = [], rr = Math.max(0, p.coreRr);
-  for (let c = 0; c < G.Q; c++) {
-    const tc = c * TAU / G.Q, fL = tc - Math.PI / G.Q, fR = tc + Math.PI / G.Q;
-    const tW = (R, f, d) => f + Math.asin(Math.max(-1, Math.min(1, d / R)));
-    // 原始四角（極座標）：內左、外左、外右、內右
-    const raw = [];
-    const K = 10;
-    for (let i = 0; i <= K; i++) { const R = p.Ri + (p.Ro - p.Ri) * i / K; raw.push(cart(R, tW(R, fL, G.hb))); }
-    const tOL = tW(p.Ro, fL, G.hb), tOR = tW(p.Ro, fR, -G.hb);
-    for (let i = 1; i < 16; i++) raw.push(cart(p.Ro, tOL + (tOR - tOL) * i / 16));
-    for (let i = K; i >= 0; i--) { const R = p.Ri + (p.Ro - p.Ri) * i / K; raw.push(cart(R, tW(R, fR, -G.hb))); }
-    const tIL = tW(p.Ri, fL, G.hb), tIR = tW(p.Ri, fR, -G.hb);
-    for (let i = 15; i > 0; i--) raw.push(cart(p.Ri, tIL + (tIR - tIL) * i / 16));
-    out.push({ tc, poly: rr > 0 ? roundPoly(raw, rr) : raw });
-  }
+  const G = coreGeom(p), out = [];
+  for (let c = 0; c < G.Q; c++) { const tc = c * TAU / G.Q; out.push({ tc, poly: toothPoly(p, G.Q, G.hb, tc, Math.max(0, p.coreRr)) }); }
   return out;
 }
 function roundPoly(P, r) { // 凸多邊形角落以半徑 r 圓角（只處理轉角明顯的頂點）
@@ -730,7 +738,7 @@ function buildCored(p) {
   const cond = nA * (p.L / 2) * (4 * N - 2);
   // 齒部磁通密度估計（一個齒距內的磁通全部進入齒）
   const Ar = (p.Ro * p.Ro - p.Ri * p.Ri) / 2, Phi = p.Bpk * Ar * (2 / p.P) * Math.sin(p.P * Math.PI / Q);
-  const Atooth = Math.PI * (p.Ro * p.Ro - p.Ri * p.Ri) / Q - G.bs * (p.Ro - p.Ri), Bt = Phi / Atooth;
+  const Atooth = G.At, Bt = Phi / Atooth;
   const wToothIn = p.Ri * TAU / Q - G.bs;
   drc.push({ ok: p.L % 2 === 0, msg: p.L % 2 === 0 ? `${p.L} 層 = ${p.L / 2} 組（外→內、內→外）` : `層數 ${p.L} 為奇數：最後一層停在最內圈無法引出，請用偶數層` });
   drc.push({ ok: ws >= p.wmin, msg: `槽內導體寬 ${ws.toFixed(3)} mm（槽寬 ${G.bs.toFixed(2)} mm，每邊 ${N} 條，下限 ${p.wmin}）` });
@@ -738,11 +746,17 @@ function buildCored(p) {
   const pad = p.drill + 2 * p.ring;
   drc.push({ ok: pad <= Math.min(ws, wi) + p.s, msg: `層間過孔焊盤 ${pad.toFixed(2)} mm 位於最內圈角落（可用 ${(Math.min(ws, wi) + p.s).toFixed(2)} mm）` });
   drc.push({ ok: wToothIn > 2 * p.coreRr + 0.5, msg: `齒最窄處（Ri）寬 ${wToothIn.toFixed(2)} mm，銑刀圓角 R${p.coreRr}` });
+  { // 齒截面積的可行範圍：槽寬至少要放下兩側線圈；齒最窄處至少 2×圓角＋0.5 mm
+    const H = p.Ro - p.Ri, Asec = Math.PI * (p.Ro * p.Ro - p.Ri * p.Ri) / Q, bsMin = 2 * (G.clr + N * p.wmin + (N - 1) * p.s) + p.s, bsMax = p.Ri * TAU / Q - (2 * p.coreRr + 0.5);
+    const Amax = Asec - bsMin * H, Amin = Math.max(0, Asec - bsMax * H);
+    const tgt = p.coreMode === 'area' ? `（設定 ${p.coreA} mm²）` : '';
+    drc.push({ ok: G.At >= Amin - 1e-6 && G.At <= Amax + 1e-6, msg: `齒截面積 ${G.At.toFixed(1)} mm²${tgt}・等效齒寬比 ${G.kt.toFixed(3)}；可行範圍約 ${Amin.toFixed(0)}～${Amax.toFixed(0)} mm²（每邊 ${N} 條）` });
+  }
   drc.push({ ok: Bt <= 1.6, msg: `齒部磁通密度估計 ${Bt.toFixed(2)} T（SMC 建議 ≤ 1.6 T）` });
-  notes.push(`${Q} 槽 ${2 * p.P} 極，每相 ${nA} 個線圈，每線圈每層 ${N} 圈；齒寬比 ${G.kt.toFixed(2)}，槽寬 ${G.bs.toFixed(2)} mm`);
+  notes.push(`${Q} 槽 ${2 * p.P} 極，每相 ${nA} 個線圈，每線圈每層 ${N} 圈；齒截面積 ${G.At.toFixed(1)} mm²（齒寬比 ${G.kt.toFixed(2)}），槽寬 ${G.bs.toFixed(2)} mm`);
   const chain = traces.filter(tr => tr.coil === 0).map(tr => ({ tr }));
   return { name: '鐵芯齒線圈（齒位挖空）', key: 'cored', traces, vias, rep, S, cnt: 1, drc, notes, layersPerSet: 2, chain,
-    teeth: coreTeeth(p), core: { Bt, bs: G.bs, kt: G.kt, ws, we, wi },
+    teeth: coreTeeth(p), core: { Bt, bs: G.bs, kt: G.kt, ws, we, wi, At: G.At },
     direct: { R: nA * Rcoil, cond },
     widths: { act: ws, endI: wi, endO: we } };
 }
@@ -1339,8 +1353,8 @@ if (typeof module !== 'undefined') module.exports = { evaluate, BUILDERS, rhoCu,
 <script>
 {
 const $ = id => document.getElementById(id);
-const NUM = ['coreKt','coreClr','coreRr','Ro','Ri','Re','Rb','Nph','skewDeg','L','s','wmin','drill','ring','viaRows','plating','tb','ozO','ozI','ef','ld','Bpk','T','a','Tq','stStep','stSpan','cnW','cnRing','cnLead','cnPad'];
-const SEL = ['poles','span','phf','trace','stMode','cnMode','cnZone','viaTech','viaFill'];
+const NUM = ['coreA','coreKt','coreClr','coreRr','Ro','Ri','Re','Rb','Nph','skewDeg','L','s','wmin','drill','ring','viaRows','plating','tb','ozO','ozI','ef','ld','Bpk','T','a','Tq','stStep','stSpan','cnW','cnRing','cnLead','cnPad'];
+const SEL = ['coreMode','poles','span','phf','trace','stMode','cnMode','cnZone','viaTech','viaFill'];
 const DEFAULTS = {}; NUM.concat(SEL).forEach(k => DEFAULTS[k] = $(k).value); DEFAULTS.poles = '8';
 const KCOL = {active:'#d98a3a', outer:'#7a8f86', inner:'#c2361b', via:'#3d4a44'};
 const KNAME = {active:'有效邊', outer:'外圈端部', inner:'內圈端部', via:'過孔'};
@@ -1377,6 +1391,7 @@ function fillSlots(){
   $('stStepLab').textContent = $('stMode').value === 'diag' ? '每層錯位角' : '間格角度';
   s.disabled = false;
   $('ldRow').classList.toggle('off', $('viaTech').value !== 'laser');
+  $('ktRow').classList.toggle('off', $('coreMode').value === 'area'); $('areaRow').classList.toggle('off', $('coreMode').value !== 'area');
 }
 function setOpts(s, opts, v){ s.innerHTML = ''; opts.forEach(([val, t]) => s.add(new Option(t, val))); s.value = v; }
 function gcd(a, b){ return b ? gcd(b, a % b) : a; }
@@ -1388,7 +1403,7 @@ function readP(){
   p.P = Math.max(1, Math.round(+$('poles').value / 2)); p.Qs = ST.Qc; p.q = ST.qd; p.n = ST.qd; p.Nt = 1;
   const tO = 0.035 * p.ozO, tI = 0.035 * p.ozI, nO = Math.min(2, p.L), nI = Math.max(0, p.L - 2);
   p.t = p.L / (nO / tO + nI / tI);                     // 各層串聯：取調和平均厚度
-  p.viaTech = $('viaTech').value; p.viaFill = $('viaFill').value; p.stMode = $('stMode').value; p.cnMode = $('cnMode').value; p.cnZone = $('cnZone').value; p.wmode = ST.wmode;
+  p.coreMode = $('coreMode').value; p.viaTech = $('viaTech').value; p.viaFill = $('viaFill').value; p.stMode = $('stMode').value; p.cnMode = $('cnMode').value; p.cnZone = $('cnZone').value; p.wmode = ST.wmode;
   return p;
 }
 const fmt = (v, d) => Number.isFinite(v) ? v.toFixed(d) : '–';
@@ -2216,7 +2231,7 @@ return {open, close};
 $('arBtn').addEventListener('click', () => { if (!last || !params) return; const r = last; AR.open(Object.assign({}, params), ST.topo, `${r.name}・${params.P * 2} 極・${params.L} 層・每相 ${r.Nph} 匝・${params.cnMode === 'Y' ? 'Y' : 'Δ'} 接`); });
 
 /* ---------- 名詞說明 ---------- */
-const INFO = {"fam_conc": ["集中式繞法", "每個線圈只圍繞一個「齒距」範圍，線圈之間不重疊。\n・平面螺旋：三相線圈排在同一層，由外向內繞成螺旋，換層靠中心的過孔。槽極配需平衡，每極每相槽數 q 介於 1/4～1/2。\n・鐵芯齒線圈：每個線圈繞一支鐵芯齒，齒的位置在 PCB 上挖空，讓 SMC 或矽鋼齒穿過板子。磁通集中在齒內，每一圈都交鏈整個齒距的磁通。\n・每極線圈：每一層只放一相，每個磁極一個線圈（可選每極或隔極），三相分在不同層。\n優點是端部短、製作簡單；缺點是繞組因數較低，諧波較多。"], "fam_dist": ["分佈式繞法", "有效邊均勻分佈在整個圓周，每個線圈跨越約一個極距。端部用相鄰兩層的斜線連接，避免同層交叉。\n・波繞：沿圓周一路前進，繞完一圈再回到起點，串聯線圈最少換層。\n・疊繞：在同一個極對內來回疊繞後再前進到下一組。\n繞組因數高、反電勢接近正弦；代價是端部較長、需要較多過孔。"], "fam_skew": ["斜交式繞法", "上下兩層的導體以相反方向斜穿有效區，兩層交會處以過孔相接，有效邊本身就是端部的一部分，幾乎沒有不做功的端部弧線。\n・菱形：上下兩層皆為直線斜段。\n・等角螺線：導體為對數螺線，與半徑方向夾角固定，線寬可沿半徑自然漸寬。\n・階梯菱形：左段在上一層、右段在下一層，以盲孔逐層往下換層，可設定換層方式。\n斜交會使有效導體與磁力線不正交，需乘上斜極係數。"], "wmode": ["導體線寬", "決定導體沿半徑方向的線寬規則。\n・楔形（隨半徑漸寬）：讓相鄰導體之間保持固定的最小線距，外圈圓周較長，所以線寬隨半徑變寬，可多利用外圈銅面積、降低電阻。\n・等寬：整條導體用同一個線寬（取最窄處），外圈會留下較多空白。\n一般建議用楔形；等寬適合做比較或配合板廠限制。"], "stStep": ["間格角度／每層錯位角", "階梯菱形中，相鄰兩條斜段之間的電角度間距。\n・半個或整個菱形換層模式：它是同一層相鄰菱形的間距，數值越小，同一極距內可擺越多條導體，但線寬會變窄。\n・對角連續模式：它是每往下一層，整組圖形錯開的角度，也決定了疊層斜極的總角度。\n單位為電角度（°電），機械角 = 電角 ÷ 極對數。"], "stSpan": ["菱形跨距（半寬）", "一個菱形從左頂點到右頂點的一半寬度，以電角度表示，相當於線圈的節距。180°電 即為全節距（一個極距）；小於 180° 為短節距，可壓低 5、7 次諧波，但基波繞組因數也會下降。"], "stMode": ["換層方式", "階梯菱形導體換到下一層的時機。\n・每半個菱形換一層：走完一個斜段就經盲孔往下一層，換層最頻繁。\n・每個菱形換一層：一個完整菱形走完才換層。\n・對角連續（逐層錯位）：每一層的圖形整體錯開一格，導體沿對角方向一路往下走到底層，再從內圈回接線接回頂層。可形成疊層斜極，壓低齒槽諧波。"], "span": ["顯示範圍", "俯視圖和 3D 圖要畫出的範圍。\n・極對：只畫一個極對（兩個磁極）的扇區，圖形較清楚、運算較快。\n・整圈：畫出整片定子，可以看到完整的起繞點、結束點與接線區。"], "phf": ["顯示相別", "只顯示 A、B、C 其中一相的導體，或三相全部顯示。用來檢查單一相的路徑是否連續、有沒有和其他相交叉。"], "trace": ["追蹤一條導體", "開啟後，會把 A 相第一個線圈從起繞點到結束點的整條路徑以黑框標出，並在換層處標上順序號碼，起點與終點以綠色圓點及紅色方塊標示。配合「▶ 走線順序」可以動態播放走線過程。"], "Ro": ["有效區外徑 Ro", "磁鐵有效覆蓋區域的外半徑（mm）。導體在 Ri～Ro 之間切割磁力線產生轉矩，這一段稱為有效邊。通常取轉子磁鐵的外半徑。"], "Ri": ["有效區內徑 Ri", "磁鐵有效覆蓋區域的內半徑（mm）。Ri 到 Ro 之間是有效區；Ri 以內是內圈端部，用來連接導體或擺放過孔，不產生轉矩。軸向磁通馬達的最佳 Ri／Ro 一般約 0.55～0.65。"], "Re": ["板可用外緣", "繞組端部與外圈過孔可以使用的最大半徑（mm），即 Ro 以外的外圈端部區。接線區若設在外側，會再往外延伸一個「接線區寬度」。"], "Rb": ["內緣", "繞組可以使用的最小半徑（mm），通常是軸孔或軸承座的邊緣再加上安全距離。Rb 到 Ri 之間是內圈端部區。"], "poles": ["極數 2p", "轉子磁極的總數，等於極對數 p 的兩倍。極數決定電頻率：f = 轉速(rpm) × p ÷ 60。極數越多，每個線圈越窄，端部越短，但電頻率與鐵損（若有）也越高。"], "slots": ["槽數 Q", "無鐵芯定子沒有實體槽，這裡的「槽數」指每一層沿圓周排列的線圈邊（導體組）數量，用來套用傳統的槽極配與繞組因數計算。\n・集中式：可選平衡的槽極配，例如 12 槽 8 極、9 槽 8 極。\n・分佈式：Q = 6 × p × q，q 為每極每相槽數。\n・階梯菱形：代表每個線圈的菱形數；對角連續模式下改為每線圈的走線條數。\n槽數與繞線圈數連動。"], "Nph": ["繞線圈數（每相串聯）", "每一相從端子到中性點（或到另一端子）串聯經過的總匝數 Nph。反電勢常數 Ke 與 Nph 成正比，相電阻約與 Nph² 成正比。\n不同繞法能達到的匝數是離散的，輸入框下方會列出相近可達的匝數，可直接點選。"], "skewDeg": ["平行斜繞角", "讓有效邊整體向圓周方向傾斜的電角度，用於平面螺旋與分佈式繞法。斜繞可以降低齒槽轉矩與反電勢諧波，代價是基波繞組因數下降：斜極係數 ks = sin(ν·σ/2) ÷ (ν·σ/2)，σ 為斜繞電角度。"], "L": ["層數 L", "PCB 的銅層總數。層數越多，可串聯或並聯的導體越多，銅截面越大；但板厚固定時，每層介電層變薄、壓合與盲埋孔成本變高。雙層一組的繞法（波繞、疊繞、菱形）需要偶數層。鐵芯齒線圈也需要偶數層（外→內、內→外成對）。"], "tb": ["板厚", "PCB 成品總厚度（mm），包含所有銅層與介電層。板厚決定氣隙的一部分（磁鐵到磁鐵的距離），也決定過孔深寬比：深寬比 = 孔深 ÷ 孔徑，機械鑽孔一般需 ≤ 8～10，雷射微盲孔需 ≤ 1。"], "ozO": ["外層銅厚", "最上層與最下層的銅箔厚度，單位盎司（oz），1 oz ≈ 35 µm。外層通常會再電鍍加厚。銅越厚電阻越低，但最小線距也需要放寬，建議線距 ≈ 0.05 + 0.05 × oz（mm）。"], "ozI": ["內層銅厚", "內部各層的銅箔厚度（oz），1 oz ≈ 35 µm。內層不經電鍍加厚。工具以內外層銅厚的調和平均計算整體電阻。"], "ef": ["蝕刻因子", "蝕刻時銅箔向下蝕刻深度與側蝕量的比值，EF = 銅厚 ÷ 單側側蝕量。蝕刻後導體截面為梯形，有效線寬 w_eff = w − t ÷ EF（t 為銅厚）。EF 越大代表側蝕越少；一般板廠約 2～4，設為 0 表示不考慮側蝕。"], "s": ["最小線距", "同一層相鄰兩條導體之間的最小間隙（mm），由板廠製程能力與銅厚決定，也影響耐壓。楔形線寬模式下，每條導體的線寬 = 半徑 × 角間距 × sin(導體與半徑的夾角) − 線距。"], "wmin": ["最小線寬", "導體允許的最窄線寬（mm）。若繞法在最內圈算出的線寬小於此值，設計規則檢查會判定未通過。"], "drill": ["機械鑽孔徑", "以鑽頭加工的過孔孔徑（mm），用於通孔與壓合盲埋孔。孔徑越小越省空間，但深寬比要求越嚴，且單孔電阻越高。"], "ring": ["過孔環寬", "過孔孔壁外圍的銅環寬度（mm），也稱 annular ring。過孔焊盤直徑 = 鑽孔徑 + 2 × 環寬。環寬不足容易因鑽孔偏位而斷線。"], "viaRows": ["過孔錯排列數", "端部過孔排成幾排交錯排列。當同一個半徑上的過孔間距不足時，可改成 2 排以上互相錯開，讓過孔之間有足夠的間距，代價是端部區需要更寬。"], "plating": ["孔壁鍍銅", "過孔孔壁的電鍍銅厚度（mm），一般約 0.020～0.025 mm。未填孔時，過孔電阻由這層孔壁銅的截面決定：R = ρ × 孔深 ÷ (π × 孔徑 × 鍍銅厚)。"], "viaTech": ["過孔製程", "層與層之間的導通方式。\n・壓合盲埋孔：分次壓合、機械鑽孔，可做任意層之間的盲孔與埋孔，深寬比 ≤ 8。\n・通孔：只鑽貫穿全板的孔，成本最低，但孔會佔用所有層的位置，需檢查與其他層銅箔的碰撞，深寬比 ≤ 10。\n・雷射微盲孔：雷射燒孔，孔徑小，只能跨相鄰層，深寬比 ≤ 1。"], "ld": ["雷射孔徑", "雷射微盲孔的孔徑（mm），一般約 0.075～0.15 mm。只有在過孔製程選擇「雷射微盲孔」時使用。"], "viaFill": ["過孔填孔", "過孔內部是否以電鍍銅填滿。\n・不填：只有孔壁有銅，電阻較高。\n・電鍍填銅：孔內填滿銅，截面為整個圓，電阻大幅降低，散熱也較好，可在孔上疊孔，但成本較高。"], "cnMode": ["接線方式", "三相繞組的連接方式。\n・Y 接：三相的一端接在一起形成中性點，由一條中性匯流環連接；線間電阻 = 2 × 相電阻。\n・Δ 接：三相首尾相接成三角形，需要三條跨接線；線間電阻 = 2/3 × 相電阻，線間反電勢等於相反電勢。"], "cnZone": ["起繞點", "三相出線端子與匯流環所在的位置。\n・外側：接線區放在板外緣以外，焊盤容易引出，但會增加板子外徑。\n・內側：接線區放在內緣以內，板子較小，但空間較窄、需要較小的軸孔。"], "cnW": ["接線區寬度", "放置匯流環與引線的環狀區域徑向寬度（mm）。區域內要擺下中性環或跨接線、引線及焊盤，寬度不足時線寬會被壓縮，設計規則檢查會提示。"], "cnRing": ["匯流環層", "Y 接中性環或 Δ 接跨接線所在的銅層編號（第幾層）。最好選擇和引線不同的層，以免交叉。"], "cnLead": ["引線層", "三相出線從繞組拉到出線焊盤所走的銅層編號。與匯流環分在不同層，可以在同一區域內交錯而不短路。"], "cnPad": ["出線焊盤直徑", "三相端子（以及 Y 接中性點若需引出）的焊盤直徑（mm），用來焊接引線或插接端子。直徑越大越好焊，但接線區需要更寬。"], "Bpk": ["氣隙磁通密度峰值", "定子所在位置（氣隙中）的軸向磁通密度峰值（T），假設沿圓周呈正弦分佈。可由磁路模擬或高斯計量測取得。反電勢常數 Ke 與 Bpk 成正比。\n鐵芯齒線圈：指磁鐵在齒面上的氣隙磁通密度。有鐵芯時氣隙小很多，數值通常明顯高於無鐵芯設計，請用有鐵芯的磁路模擬或量測值。"], "T": ["銅溫", "計算電阻時使用的銅導體溫度（°C）。銅的電阻率隨溫度上升：ρ(T) = 1.724×10⁻⁸ × [1 + 0.00393 × (T − 20)] Ω·m，80°C 時約比 20°C 高 24%。"], "a": ["並聯支路數 a", "每一相內有幾條並聯的導通路徑。總導體數相同時，a 加倍會使每相串聯匝數減半、Ke 減半、相電阻約降為 1/4，適合低電壓、大電流的應用。\n本工具的「繞線圈數」是每條支路的串聯匝數；改變 a 時，工具會增加導體數以維持輸入的匝數，因此 Ke 不變、相電阻約降為 1/a²。"], "Tq": ["目標轉矩", "用來計算工作點的輸出轉矩（N·m）。工具據此算出所需電流 I = T ÷ Kt，再求出銅損 Pcu = 1.5 × I² × R相 與 IR 壓降。不影響繞組幾何。"], "coreBox": ["鐵芯齒線圈", "在線圈中央挖空，讓鐵芯齒（SMC 壓粉鐵芯或疊片）穿過 PCB，磁鐵的磁通經由齒集中，再經背鐵回路。和無鐵芯相比：\n・氣隙只剩磁鐵到齒面的機械間隙，同樣磁鐵下的氣隙磁通密度可提高數倍，Ke 隨之提高。\n・每一圈都交鏈整個齒距的磁通，不再有內圈匝數交鏈較少的問題。\n・代價：有鐵損與齒槽轉矩，且有軸向吸力。\n佈線規則：相鄰兩齒之間的銅區（槽）寬度固定，兩個線圈各用一半；奇數層由外往內繞、偶數層由內往外繞，兩層在最內圈角落以過孔相接，因此層數需為偶數。\n本版假設一個齒距內的磁通全部進入齒，並估算齒部磁通密度供飽和檢查；鐵損、齒槽轉矩與漏磁未計入。"], "coreKt": ["齒寬比", "鐵芯齒寬度佔齒距的比例，以平均半徑 (Ri+Ro)/2 量測。槽（銅區）寬 = (1 − 齒寬比) × 齒距，且沿半徑固定（平行槽），所以齒是外寬內窄的梯形。\n・齒寬比大：齒截面大、不易飽和，但銅區窄，線圈電阻高。\n・齒寬比小：銅多電阻低，但齒部磁通密度升高，容易飽和。\n一般取 0.4～0.6，並以讀數中的「齒部磁通密度估計」檢查是否超過材料的建議值。"], "coreClr": ["銅箔與齒間隙", "最內圈導體邊緣到挖空邊緣的距離（mm）。需涵蓋：成型（銑槽）公差、鐵芯齒尺寸公差、組裝偏位，以及銅箔與鐵芯之間的絕緣距離。PCB 銑外形的公差約 ±0.1～0.15 mm，一般取 0.3～0.5 mm；若鐵芯未做絕緣塗層且有耐壓需求，需再加大。"], "coreRr": ["挖空銑刀半徑", "PCB 以銑刀銑出挖空，挖空的內角會留下等於銑刀半徑的圓角，無法做出直角。常用銑刀直徑 0.8～2.0 mm（半徑 0.4～1.0 mm）。\n鐵芯齒的四個角必須倒圓角，半徑大於等於此值，才能完全插入；若齒必須是直角，需改用狗骨頭（dog-bone）避讓。工具輸出的挖空外形已套用此圓角。"]};
+const INFO = {"fam_conc": ["集中式繞法", "每個線圈只圍繞一個「齒距」範圍，線圈之間不重疊。\n・平面螺旋：三相線圈排在同一層，由外向內繞成螺旋，換層靠中心的過孔。槽極配需平衡，每極每相槽數 q 介於 1/4～1/2。\n・鐵芯齒線圈：每個線圈繞一支鐵芯齒，齒的位置在 PCB 上挖空，讓 SMC 或矽鋼齒穿過板子。磁通集中在齒內，每一圈都交鏈整個齒距的磁通。\n・每極線圈：每一層只放一相，每個磁極一個線圈（可選每極或隔極），三相分在不同層。\n優點是端部短、製作簡單；缺點是繞組因數較低，諧波較多。"], "fam_dist": ["分佈式繞法", "有效邊均勻分佈在整個圓周，每個線圈跨越約一個極距。端部用相鄰兩層的斜線連接，避免同層交叉。\n・波繞：沿圓周一路前進，繞完一圈再回到起點，串聯線圈最少換層。\n・疊繞：在同一個極對內來回疊繞後再前進到下一組。\n繞組因數高、反電勢接近正弦；代價是端部較長、需要較多過孔。"], "fam_skew": ["斜交式繞法", "上下兩層的導體以相反方向斜穿有效區，兩層交會處以過孔相接，有效邊本身就是端部的一部分，幾乎沒有不做功的端部弧線。\n・菱形：上下兩層皆為直線斜段。\n・等角螺線：導體為對數螺線，與半徑方向夾角固定，線寬可沿半徑自然漸寬。\n・階梯菱形：左段在上一層、右段在下一層，以盲孔逐層往下換層，可設定換層方式。\n斜交會使有效導體與磁力線不正交，需乘上斜極係數。"], "wmode": ["導體線寬", "決定導體沿半徑方向的線寬規則。\n・楔形（隨半徑漸寬）：讓相鄰導體之間保持固定的最小線距，外圈圓周較長，所以線寬隨半徑變寬，可多利用外圈銅面積、降低電阻。\n・等寬：整條導體用同一個線寬（取最窄處），外圈會留下較多空白。\n一般建議用楔形；等寬適合做比較或配合板廠限制。"], "stStep": ["間格角度／每層錯位角", "階梯菱形中，相鄰兩條斜段之間的電角度間距。\n・半個或整個菱形換層模式：它是同一層相鄰菱形的間距，數值越小，同一極距內可擺越多條導體，但線寬會變窄。\n・對角連續模式：它是每往下一層，整組圖形錯開的角度，也決定了疊層斜極的總角度。\n單位為電角度（°電），機械角 = 電角 ÷ 極對數。"], "stSpan": ["菱形跨距（半寬）", "一個菱形從左頂點到右頂點的一半寬度，以電角度表示，相當於線圈的節距。180°電 即為全節距（一個極距）；小於 180° 為短節距，可壓低 5、7 次諧波，但基波繞組因數也會下降。"], "stMode": ["換層方式", "階梯菱形導體換到下一層的時機。\n・每半個菱形換一層：走完一個斜段就經盲孔往下一層，換層最頻繁。\n・每個菱形換一層：一個完整菱形走完才換層。\n・對角連續（逐層錯位）：每一層的圖形整體錯開一格，導體沿對角方向一路往下走到底層，再從內圈回接線接回頂層。可形成疊層斜極，壓低齒槽諧波。"], "span": ["顯示範圍", "俯視圖和 3D 圖要畫出的範圍。\n・極對：只畫一個極對（兩個磁極）的扇區，圖形較清楚、運算較快。\n・整圈：畫出整片定子，可以看到完整的起繞點、結束點與接線區。"], "phf": ["顯示相別", "只顯示 A、B、C 其中一相的導體，或三相全部顯示。用來檢查單一相的路徑是否連續、有沒有和其他相交叉。"], "trace": ["追蹤一條導體", "開啟後，會把 A 相第一個線圈從起繞點到結束點的整條路徑以黑框標出，並在換層處標上順序號碼，起點與終點以綠色圓點及紅色方塊標示。配合「▶ 走線順序」可以動態播放走線過程。"], "Ro": ["有效區外徑 Ro", "磁鐵有效覆蓋區域的外半徑（mm）。導體在 Ri～Ro 之間切割磁力線產生轉矩，這一段稱為有效邊。通常取轉子磁鐵的外半徑。"], "Ri": ["有效區內徑 Ri", "磁鐵有效覆蓋區域的內半徑（mm）。Ri 到 Ro 之間是有效區；Ri 以內是內圈端部，用來連接導體或擺放過孔，不產生轉矩。軸向磁通馬達的最佳 Ri／Ro 一般約 0.55～0.65。"], "Re": ["板可用外緣", "繞組端部與外圈過孔可以使用的最大半徑（mm），即 Ro 以外的外圈端部區。接線區若設在外側，會再往外延伸一個「接線區寬度」。"], "Rb": ["內緣", "繞組可以使用的最小半徑（mm），通常是軸孔或軸承座的邊緣再加上安全距離。Rb 到 Ri 之間是內圈端部區。"], "poles": ["極數 2p", "轉子磁極的總數，等於極對數 p 的兩倍。極數決定電頻率：f = 轉速(rpm) × p ÷ 60。極數越多，每個線圈越窄，端部越短，但電頻率與鐵損（若有）也越高。"], "slots": ["槽數 Q", "無鐵芯定子沒有實體槽，這裡的「槽數」指每一層沿圓周排列的線圈邊（導體組）數量，用來套用傳統的槽極配與繞組因數計算。\n・集中式：可選平衡的槽極配，例如 12 槽 8 極、9 槽 8 極。\n・分佈式：Q = 6 × p × q，q 為每極每相槽數。\n・階梯菱形：代表每個線圈的菱形數；對角連續模式下改為每線圈的走線條數。\n槽數與繞線圈數連動。"], "Nph": ["繞線圈數（每相串聯）", "每一相從端子到中性點（或到另一端子）串聯經過的總匝數 Nph。反電勢常數 Ke 與 Nph 成正比，相電阻約與 Nph² 成正比。\n不同繞法能達到的匝數是離散的，輸入框下方會列出相近可達的匝數，可直接點選。"], "skewDeg": ["平行斜繞角", "讓有效邊整體向圓周方向傾斜的電角度，用於平面螺旋與分佈式繞法。斜繞可以降低齒槽轉矩與反電勢諧波，代價是基波繞組因數下降：斜極係數 ks = sin(ν·σ/2) ÷ (ν·σ/2)，σ 為斜繞電角度。"], "L": ["層數 L", "PCB 的銅層總數。層數越多，可串聯或並聯的導體越多，銅截面越大；但板厚固定時，每層介電層變薄、壓合與盲埋孔成本變高。雙層一組的繞法（波繞、疊繞、菱形）需要偶數層。鐵芯齒線圈也需要偶數層（外→內、內→外成對）。"], "tb": ["板厚", "PCB 成品總厚度（mm），包含所有銅層與介電層。板厚決定氣隙的一部分（磁鐵到磁鐵的距離），也決定過孔深寬比：深寬比 = 孔深 ÷ 孔徑，機械鑽孔一般需 ≤ 8～10，雷射微盲孔需 ≤ 1。"], "ozO": ["外層銅厚", "最上層與最下層的銅箔厚度，單位盎司（oz），1 oz ≈ 35 µm。外層通常會再電鍍加厚。銅越厚電阻越低，但最小線距也需要放寬，建議線距 ≈ 0.05 + 0.05 × oz（mm）。"], "ozI": ["內層銅厚", "內部各層的銅箔厚度（oz），1 oz ≈ 35 µm。內層不經電鍍加厚。工具以內外層銅厚的調和平均計算整體電阻。"], "ef": ["蝕刻因子", "蝕刻時銅箔向下蝕刻深度與側蝕量的比值，EF = 銅厚 ÷ 單側側蝕量。蝕刻後導體截面為梯形，有效線寬 w_eff = w − t ÷ EF（t 為銅厚）。EF 越大代表側蝕越少；一般板廠約 2～4，設為 0 表示不考慮側蝕。"], "s": ["最小線距", "同一層相鄰兩條導體之間的最小間隙（mm），由板廠製程能力與銅厚決定，也影響耐壓。楔形線寬模式下，每條導體的線寬 = 半徑 × 角間距 × sin(導體與半徑的夾角) − 線距。"], "wmin": ["最小線寬", "導體允許的最窄線寬（mm）。若繞法在最內圈算出的線寬小於此值，設計規則檢查會判定未通過。"], "drill": ["機械鑽孔徑", "以鑽頭加工的過孔孔徑（mm），用於通孔與壓合盲埋孔。孔徑越小越省空間，但深寬比要求越嚴，且單孔電阻越高。"], "ring": ["過孔環寬", "過孔孔壁外圍的銅環寬度（mm），也稱 annular ring。過孔焊盤直徑 = 鑽孔徑 + 2 × 環寬。環寬不足容易因鑽孔偏位而斷線。"], "viaRows": ["過孔錯排列數", "端部過孔排成幾排交錯排列。當同一個半徑上的過孔間距不足時，可改成 2 排以上互相錯開，讓過孔之間有足夠的間距，代價是端部區需要更寬。"], "plating": ["孔壁鍍銅", "過孔孔壁的電鍍銅厚度（mm），一般約 0.020～0.025 mm。未填孔時，過孔電阻由這層孔壁銅的截面決定：R = ρ × 孔深 ÷ (π × 孔徑 × 鍍銅厚)。"], "viaTech": ["過孔製程", "層與層之間的導通方式。\n・壓合盲埋孔：分次壓合、機械鑽孔，可做任意層之間的盲孔與埋孔，深寬比 ≤ 8。\n・通孔：只鑽貫穿全板的孔，成本最低，但孔會佔用所有層的位置，需檢查與其他層銅箔的碰撞，深寬比 ≤ 10。\n・雷射微盲孔：雷射燒孔，孔徑小，只能跨相鄰層，深寬比 ≤ 1。"], "ld": ["雷射孔徑", "雷射微盲孔的孔徑（mm），一般約 0.075～0.15 mm。只有在過孔製程選擇「雷射微盲孔」時使用。"], "viaFill": ["過孔填孔", "過孔內部是否以電鍍銅填滿。\n・不填：只有孔壁有銅，電阻較高。\n・電鍍填銅：孔內填滿銅，截面為整個圓，電阻大幅降低，散熱也較好，可在孔上疊孔，但成本較高。"], "cnMode": ["接線方式", "三相繞組的連接方式。\n・Y 接：三相的一端接在一起形成中性點，由一條中性匯流環連接；線間電阻 = 2 × 相電阻。\n・Δ 接：三相首尾相接成三角形，需要三條跨接線；線間電阻 = 2/3 × 相電阻，線間反電勢等於相反電勢。"], "cnZone": ["起繞點", "三相出線端子與匯流環所在的位置。\n・外側：接線區放在板外緣以外，焊盤容易引出，但會增加板子外徑。\n・內側：接線區放在內緣以內，板子較小，但空間較窄、需要較小的軸孔。"], "cnW": ["接線區寬度", "放置匯流環與引線的環狀區域徑向寬度（mm）。區域內要擺下中性環或跨接線、引線及焊盤，寬度不足時線寬會被壓縮，設計規則檢查會提示。"], "cnRing": ["匯流環層", "Y 接中性環或 Δ 接跨接線所在的銅層編號（第幾層）。最好選擇和引線不同的層，以免交叉。"], "cnLead": ["引線層", "三相出線從繞組拉到出線焊盤所走的銅層編號。與匯流環分在不同層，可以在同一區域內交錯而不短路。"], "cnPad": ["出線焊盤直徑", "三相端子（以及 Y 接中性點若需引出）的焊盤直徑（mm），用來焊接引線或插接端子。直徑越大越好焊，但接線區需要更寬。"], "Bpk": ["氣隙磁通密度峰值", "定子所在位置（氣隙中）的軸向磁通密度峰值（T），假設沿圓周呈正弦分佈。可由磁路模擬或高斯計量測取得。反電勢常數 Ke 與 Bpk 成正比。\n鐵芯齒線圈：指磁鐵在齒面上的氣隙磁通密度。有鐵芯時氣隙小很多，數值通常明顯高於無鐵芯設計，請用有鐵芯的磁路模擬或量測值。"], "T": ["銅溫", "計算電阻時使用的銅導體溫度（°C）。銅的電阻率隨溫度上升：ρ(T) = 1.724×10⁻⁸ × [1 + 0.00393 × (T − 20)] Ω·m，80°C 時約比 20°C 高 24%。"], "a": ["並聯支路數 a", "每一相內有幾條並聯的導通路徑。總導體數相同時，a 加倍會使每相串聯匝數減半、Ke 減半、相電阻約降為 1/4，適合低電壓、大電流的應用。\n本工具的「繞線圈數」是每條支路的串聯匝數；改變 a 時，工具會增加導體數以維持輸入的匝數，因此 Ke 不變、相電阻約降為 1/a²。"], "Tq": ["目標轉矩", "用來計算工作點的輸出轉矩（N·m）。工具據此算出所需電流 I = T ÷ Kt，再求出銅損 Pcu = 1.5 × I² × R相 與 IR 壓降。不影響繞組幾何。"], "coreBox": ["鐵芯齒線圈", "在線圈中央挖空，讓鐵芯齒（SMC 壓粉鐵芯或疊片）穿過 PCB，磁鐵的磁通經由齒集中，再經背鐵回路。和無鐵芯相比：\n・氣隙只剩磁鐵到齒面的機械間隙，同樣磁鐵下的氣隙磁通密度可提高數倍，Ke 隨之提高。\n・每一圈都交鏈整個齒距的磁通，不再有內圈匝數交鏈較少的問題。\n・代價：有鐵損與齒槽轉矩，且有軸向吸力。\n佈線規則：相鄰兩齒之間的銅區（槽）寬度固定，兩個線圈各用一半；奇數層由外往內繞、偶數層由內往外繞，兩層在最內圈角落以過孔相接，因此層數需為偶數。\n本版假設一個齒距內的磁通全部進入齒，並估算齒部磁通密度供飽和檢查；鐵損、齒槽轉矩與漏磁未計入。"], "coreKt": ["齒寬比", "鐵芯齒寬度佔齒距的比例，以平均半徑 (Ri+Ro)/2 量測。槽（銅區）寬 = (1 − 齒寬比) × 齒距，且沿半徑固定（平行槽），所以齒是外寬內窄的梯形。\n・齒寬比大：齒截面大、不易飽和，但銅區窄，線圈電阻高。\n・齒寬比小：銅多電阻低，但齒部磁通密度升高，容易飽和。\n一般取 0.4～0.6，並以讀數中的「齒部磁通密度估計」檢查是否超過材料的建議值。"], "coreClr": ["銅箔與齒間隙", "最內圈導體邊緣到挖空邊緣的距離（mm）。需涵蓋：成型（銑槽）公差、鐵芯齒尺寸公差、組裝偏位，以及銅箔與鐵芯之間的絕緣距離。PCB 銑外形的公差約 ±0.1～0.15 mm，一般取 0.3～0.5 mm；若鐵芯未做絕緣塗層且有耐壓需求，需再加大。"], "coreRr": ["挖空銑刀半徑", "PCB 以銑刀銑出挖空，挖空的內角會留下等於銑刀半徑的圓角，無法做出直角。常用銑刀直徑 0.8～2.0 mm（半徑 0.4～1.0 mm）。\n鐵芯齒的四個角必須倒圓角，半徑大於等於此值，才能完全插入；若齒必須是直角，需改用狗骨頭（dog-bone）避讓。工具輸出的挖空外形已套用此圓角。"], "coreMode": ["齒形控制", "選擇用哪個參數決定鐵芯齒的大小。\n・齒寬比：以平均半徑處齒寬佔齒距的比例設定，改變槽數時齒會跟著等比例縮放。\n・齒截面積：直接指定每支齒的截面積（mm²），工具反推槽寬。改變槽數、Ri、Ro 時齒面積維持不變，適合鐵芯齒已經定案（例如沿用現有 SMC 模具）或要固定齒部磁通密度的情況。\n兩種方式最後都是平行槽、梯形齒，讀數的設計規則會同時列出實際面積與等效齒寬比。"], "coreA": ["齒截面積", "每支鐵芯齒在 PCB 平面上的截面積（mm²），也就是挖空的面積，已扣除銑刀圓角。工具以平行槽、梯形齒的形狀反推槽寬：槽寬 =（扇形面積 − 齒截面積）÷（Ro − Ri），再以圓角修正迭代到實際面積等於設定值。\n可行範圍：面積越大槽越窄，至少要放下兩側線圈的導體與間隙；面積越小齒越細，齒在 Ri 處的寬度至少要 2 × 銑刀半徑 + 0.5 mm。範圍會列在設計規則中。\n齒部磁通密度 ≈ 一個齒距的磁通 ÷ 齒截面積，可據此控制是否飽和。"]};
 let infoOpen = null;
 function infoClose(){ $('infoPop').hidden = true; if (infoOpen){ infoOpen.setAttribute('aria-expanded', 'false'); infoOpen = null; } }
 function infoShow(btn){
